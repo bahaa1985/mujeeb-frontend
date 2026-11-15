@@ -21,7 +21,7 @@ const NotificationsPage: React.FC = () => {
 
   useEffect(() => {
     markAllAsRead();
-  }, [markAllAsRead]);
+  }, []);
 
   const handleNotificationClick = (notification: AppNotification) => {
     if (notification.type === 'ORDER_REQUEST' || notification.type === 'AMBIGUOUS_MESSAGE') {

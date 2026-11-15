@@ -1,3 +1,4 @@
+import axios from 'axios';
 import api from './axios';
 import * as XLSX from 'xlsx';
 
@@ -5,11 +6,14 @@ export interface InventoryUploadResponse {
   success: boolean;
   message: string;
   importedCount?: number;
+  inserted?: number;
+  updated?: number;
 }
 
 export interface InventoryItem {
   id: string;
   pharmacy_id: number;
+  drug_code: string | null;
   en_name: string | null;
   ar_name: string | null;
   price: number | null;
@@ -25,9 +29,11 @@ export interface InventoryPage {
   meta: { total: number; page: number; limit: number; lastPage: number };
 }
 
-export type InventoryUpdate = Omit<InventoryItem, 'id' | 'pharmacy_id' | 'quantity'> & {
+export type InventoryUpdate = Omit<InventoryItem, 'id' | 'pharmacy_id' | 'drug_code' | 'quantity'> & {
   quantity: 0 | 1;
 };
+
+export type InventoryCreate = InventoryUpdate;
 
 export interface DrugCardEntry {
   a_name?: string;
@@ -36,6 +42,47 @@ export interface DrugCardEntry {
   normalizedDosageForm:string
   active?: string
 }
+
+export interface InventoryCompletionItem {
+  index: number;
+  drug_code?: string | null;
+  ar_name: string | null;
+  en_name: string | null;
+  dosage_form: string | null;
+  units_count: number | string | null;
+  active_material: string | null;
+}
+
+export interface InventoryCompletionResult {
+  index: number;
+  ar_name: string | null;
+  en_name: string | null;
+  dosage_form: string | null;
+  units_count: number | null;
+  active_material: string | null;
+}
+
+const postWithRateLimitRetry = async <T,>(url: string, data: unknown): Promise<T> => {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const response = await api.post<T>(url, data);
+      return response.data;
+    } catch (error) {
+      if (!axios.isAxiosError(error) || error.response?.status !== 429 || attempt >= 3) {
+        throw error;
+      }
+
+      const retryAfter = Number(error.response.headers['retry-after']);
+      const rateLimitReset = Number(error.response.headers['ratelimit-reset']);
+      const delaySeconds = Number.isFinite(retryAfter) && retryAfter > 0
+        ? retryAfter
+        : Number.isFinite(rateLimitReset) && rateLimitReset > 0
+          ? rateLimitReset
+          : 60;
+      await new Promise(resolve => setTimeout(resolve, delaySeconds * 1000 + 250));
+    }
+  }
+};
 
 export const inventoryAPI = {
   /**
@@ -59,11 +106,20 @@ export const inventoryAPI = {
     rows: Array<Record<string, unknown>>,
     pharmacy_id: number
   ): Promise<InventoryUploadResponse> => {
-    const response = await api.post<InventoryUploadResponse>('/inventory/upload', {
+    return postWithRateLimitRetry<InventoryUploadResponse>('/inventory/upload', {
       rows,
       pharmacy_id,
     });
-    return response.data;
+  },
+
+  completeMissingItemsWithAI: async (
+    items: InventoryCompletionItem[]
+  ): Promise<InventoryCompletionResult[]> => {
+    const response = await postWithRateLimitRetry<{ items: InventoryCompletionResult[] }>(
+      '/inventory/complete-missing',
+      { items }
+    );
+    return response.items;
   },
 
   /**
@@ -104,11 +160,19 @@ export const inventoryAPI = {
     return response.data;
   },
 
+  createInventory: async (data: InventoryCreate) => {
+    const response = await api.post<{ success: boolean; message: string; data: InventoryItem }>(
+      '/inventory',
+      data,
+    );
+    return response.data;
+  },
+
   /**
    * Get Inventory for a pharmacy
    */
   getInventoryCountByPharmacyId:async()=>{
-   const response = await api.get('/inventory/pharmacy');
+   const response = await api.get<number>('/inventory/pharmacy');
    return response.data
   },
   /**

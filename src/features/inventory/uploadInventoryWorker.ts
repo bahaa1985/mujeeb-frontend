@@ -29,6 +29,10 @@ type WorkerResponse = {
   rows: ExcelRow[];
 };
 
+const isEmptyNameCell = (value: ExcelRow[number] | undefined): boolean => {
+  return value === null || value === undefined || value.toString().trim() === '';
+};
+
 const processChunk = (request: WorkerRequest): WorkerResponse => {
   const processedRows = request.rows.map(row => {
     if (!row || row.length === 0) {
@@ -37,6 +41,8 @@ const processChunk = (request: WorkerRequest): WorkerResponse => {
 
     const aName = request.a_nameIndex !== -1 ? row[request.a_nameIndex]?.toString().trim() : '';
     const eName = request.e_nameIndex !== -1 ? row[request.e_nameIndex]?.toString().trim() : '';
+    const searchName = aName || eName;
+    const searchLanguage = aName ? 'arabic' : 'english';
 
     if (!aName && eName && request.a_nameIndex !== -1) {
       const matchedDrug = request.drugCardByEnglishName.get(normalizeDrugNameForLookup(eName));
@@ -45,10 +51,6 @@ const processChunk = (request: WorkerRequest): WorkerResponse => {
       const matchedDrug = request.drugCardByArabicName.get(normalizeDrugNameForLookup(aName));
       if (matchedDrug?.e_name) row[request.e_nameIndex] = matchedDrug.e_name;
     }
-
-    const searchName = request.e_nameIndex !== -1 && row[request.e_nameIndex]
-      ? row[request.e_nameIndex]?.toString().trim()
-      : row[request.a_nameIndex]?.toString().trim();
 
     if (!searchName) {
       row[request.dosageFormIndex] = null;
@@ -64,19 +66,28 @@ const processChunk = (request: WorkerRequest): WorkerResponse => {
     const firstChar = normalizedFirstSector.charAt(0);
     const filteredDrugCardData = request.drugCardByFirstChar[firstChar] || [];
 
-    const { matchedDrug, matchedDosageForm } = findBestDrugCardMatch(
+    const { matchedDrug, matchedDosageForm, confidence } = findBestDrugCardMatch(
       filteredDrugCardData,
       normalizedFirstSector,
       normalizedSearchName,
-      searchDosageForms
+      searchDosageForms,
+      searchLanguage
     );
 
-    if (matchedDrug) {
+    if (matchedDrug && confidence >= 0.8) {
       const selectedDosageForm = matchedDosageForm || matchedDrug.dosage_form || null;
       const selectedUnitOne = selectedDosageForm ? isUnitOneDosageForm(selectedDosageForm) : false;
+      const selectedAName = matchedDrug.a_name || null;
+      const selectedEName = matchedDrug.e_name || null;
 
       row[request.dosageFormIndex] = selectedDosageForm;
       row[request.unitsIndex] = selectedUnitOne ? 1 : matchedDrug.units ?? null;
+      if (request.a_nameIndex !== -1 && isEmptyNameCell(row[request.a_nameIndex])) {
+        row[request.a_nameIndex] = selectedAName;
+      }
+      if (request.e_nameIndex !== -1 && isEmptyNameCell(row[request.e_nameIndex])) {
+        row[request.e_nameIndex] = selectedEName;
+      }
       if (typeof request.activeIndex === 'number') {
         row[request.activeIndex] = matchedDrug.active ?? null;
       }

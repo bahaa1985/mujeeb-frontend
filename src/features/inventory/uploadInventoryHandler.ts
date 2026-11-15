@@ -183,11 +183,16 @@ export const normalizeDrugCardData = (drugCardData: DrugCardEntry[]): DrugCardEn
 
 export const groupDrugCardByFirstChar = (normalizedDrugCardData: DrugCardEntry[]): Record<string, DrugCardEntry[]> => {
   return normalizedDrugCardData.reduce((group, drug) => {
-    const char = drug.firstChar || '';
-    if (!group[char]) {
-      group[char] = [];
+    const firstChars = [
+      drug.normalizedAFirstSector?.charAt(0),
+      drug.normalizedEFirstSector?.charAt(0)
+    ].filter((char): char is string => Boolean(char));
+
+    for (const char of new Set(firstChars)) {
+      if (!group[char]) group[char] = [];
+      group[char].push(drug);
     }
-    group[char].push(drug);
+
     return group;
   }, {} as Record<string, DrugCardEntry[]>);
 };
@@ -196,49 +201,68 @@ export const findBestDrugCardMatch = (
   filteredDrugCardData: DrugCardEntry[],
   normalizedFirstSector: string,
   normalizedSearchName: string,
-  searchDosageForms: string[]
-): { matchedDrug?: DrugCardEntry; matchedDosageForm?: string } => {
-  const tryFirstSectorSearch = (form: string | null): DrugCardEntry | undefined => {
+  searchDosageForms: string[],
+  searchLanguage: 'arabic' | 'english'
+): { matchedDrug?: DrugCardEntry; matchedDosageForm?: string; confidence: number } => {
+  const firstSectorKey = searchLanguage === 'arabic' ? 'normalizedAFirstSector' : 'normalizedEFirstSector';
+  const nameKey = searchLanguage === 'arabic' ? 'normalizedAName' : 'normalizedEName';
+
+  const tryFirstSectorSearch = (
+    form: string | null
+  ): { matchedDrug: DrugCardEntry; confidence: number } | undefined => {
     const candidates = form
       ? filteredDrugCardData.filter(drug => drug.normalizedDosageForm === form)
       : filteredDrugCardData;
 
     const sectorFuse = new Fuse(candidates, {
-      keys: ['normalizedAFirstSector'],
+      keys: [firstSectorKey],
       threshold: 0.2,
       includeScore: true
     });
 
     const firstSectorResults = sectorFuse.search(normalizedFirstSector);
-    if (firstSectorResults.length === 1) {
-      return firstSectorResults[0].item;
-    }
+    if (firstSectorResults.length === 0) return undefined;
 
-    if (firstSectorResults.length > 1) {
-      const candidateItems = firstSectorResults.map(result => result.item);
-      const fullFuse = new Fuse(candidateItems, {
-        keys: ['normalizedAName', 'normalizedEName'],
-        threshold: 0.3,
-        includeScore: true
-      });
-      const fullResults = fullFuse.search(normalizedSearchName);
-      return fullResults.length > 0 ? fullResults[0].item : firstSectorResults[0].item;
-    }
+    const fullFuse = new Fuse(firstSectorResults.map(result => result.item), {
+      keys: [nameKey],
+      threshold: 0.2,
+      includeScore: true
+    });
+    const fullResults = fullFuse.search(normalizedSearchName);
+    const bestResult = fullResults[0];
+    if (!bestResult) return undefined;
 
-    return undefined;
+    const matchedName = searchLanguage === 'arabic'
+      ? bestResult.item.normalizedAName
+      : bestResult.item.normalizedEName;
+
+    return {
+      matchedDrug: bestResult.item,
+      confidence: matchedName === normalizedSearchName
+        ? 1
+        : bestResult.score === undefined ? 0 : 1 - bestResult.score
+    };
   };
 
   for (const form of searchDosageForms) {
-    const matchedDrug = tryFirstSectorSearch(form);
-    if (matchedDrug) {
-      return { matchedDrug, matchedDosageForm: matchedDrug.dosage_form || form };
+    const result = tryFirstSectorSearch(form);
+    if (result) {
+      return {
+        matchedDrug: result.matchedDrug,
+        matchedDosageForm: result.matchedDrug.dosage_form || form,
+        confidence: result.confidence
+      };
     }
   }
 
-  const matchedDrug = tryFirstSectorSearch(null);
-  if (matchedDrug) {
-    return { matchedDrug, matchedDosageForm: matchedDrug.dosage_form };
+  const result = tryFirstSectorSearch(null);
+  if (result) {
+    return {
+      matchedDrug: result.matchedDrug,
+      matchedDosageForm: result.matchedDrug.dosage_form,
+      confidence: result.confidence
+    };
   }
 
-  return {};
+  return { confidence: 0 };
 };

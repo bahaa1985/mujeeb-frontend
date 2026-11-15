@@ -33,7 +33,7 @@
     "pharmacy": "Pharmacy",
     "plan": "Plan",
     "status": "Status",
-        "payment": "Payment",
+    "payment": "Payment",
     "messages": "Messages Used",
     "images": "Images Used",
     "limit": "Limit",
@@ -86,13 +86,13 @@
     "role": "Role",
     "aiEnabled": "Auto Response Mode: Enabled",
     "aiDisabled": "Auto Response Mode: Disabled",
-      "notifications": "Notifications",
+    "notifications": "Notifications",
     "renewSubscription": "Please renew your subscription to continue service",
     "view": "View",
-    "hide": "Hide"
+    "hide": "Hide",
+    "billDue":" Subscription expires on "
   },
   "notifications": {
-  
     "notifications.subtitle": "Manage your alerts and updates",
     "notifications.empty": "No notifications yet"
   },
@@ -150,12 +150,17 @@
     "missingColumns": "Missing required columns:",
     "drugCardWarning": "Warning: DrugCard data not available for dosage matching",
     "processedSuccess": "File validated and processed successfully! Ready to upload.",
+    "aiCompletionWarning": "AI completion was unavailable for some items. Local matching results were kept.",
     "noFile": "No file to upload. Please select and process a file first.",
     "pharmacyMissing": "Cannot upload: pharmacy not loaded. Please ensure you are logged in and a pharmacy is selected.",
     "backendSuccess": "✓ Backend:",
     "uploadInventoryFile": "Upload File",
     "manageItems": "Search and update inventory",
     "manageItemsDescription": "Search for an inventory item, filter by availability, and update its details.",
+    "addItem": "Add inventory item",
+    "drugCode": "Drug code",
+    "nameRequired": "Enter an Arabic or English item name.",
+    "itemCreated": "Inventory item created successfully.",
     "searchPlaceholder": "Search by item name or active ingredient",
     "searchItems": "Search",
     "availability": "Availability",

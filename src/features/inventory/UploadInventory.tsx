@@ -116,8 +116,82 @@ export const UploadInventory: React.FC = () => {
       .sort((a, b) => a.chunkIndex - b.chunkIndex)
       .flatMap(result => result.rows);
 
-    rows.splice(0, rows.length, ...orderedRows);
+    rows.length = 0;
+    for (const row of orderedRows) {
+      rows.push(row);
+    }
     return rows;
+  };
+
+  const processIncompleteRowsWithAI = async (
+    rows: ExcelRow[],
+    aNameIndex: number,
+    eNameIndex: number,
+    dosageFormIndex: number,
+    unitsIndex: number,
+    activeIndex: number,
+    codeIndex: number,
+  ): Promise<void> => {
+    const isEmpty = (value: ExcelRow[number] | undefined) => (
+      value === null || value === undefined || value.toString().trim() === ''
+    );
+    const incompleteItems = rows.flatMap((row, index) => {
+      const arName = isEmpty(row[aNameIndex]) ? null : String(row[aNameIndex]).trim();
+      const enName = isEmpty(row[eNameIndex]) ? null : String(row[eNameIndex]).trim();
+      if ((!arName && !enName) || (!isEmpty(row[aNameIndex])
+        && !isEmpty(row[eNameIndex])
+        && !isEmpty(row[dosageFormIndex])
+        && !isEmpty(row[unitsIndex])
+        && !isEmpty(row[activeIndex]))) {
+        return [];
+      }
+
+      return [{
+        row,
+        item: {
+          index,
+          drug_code: codeIndex < 0 || isEmpty(row[codeIndex]) ? null : String(row[codeIndex]).trim(),
+          ar_name: arName,
+          en_name: enName,
+          dosage_form: isEmpty(row[dosageFormIndex]) ? null : String(row[dosageFormIndex]).trim(),
+          units_count: isEmpty(row[unitsIndex])
+            ? null
+            : typeof row[unitsIndex] === 'number' || typeof row[unitsIndex] === 'string'
+              ? row[unitsIndex]
+              : null,
+          active_material: isEmpty(row[activeIndex]) ? null : String(row[activeIndex]).trim(),
+        },
+      }];
+    });
+
+    if (incompleteItems.length === 0) return;
+    const batchSize = 50;
+    const maxConcurrentBatches = 4;
+    const totalBatches = Math.ceil(incompleteItems.length / batchSize);
+    setChunksCount(totalBatches);
+    setProgressStep(0);
+    const rowsByIndex = new Map(incompleteItems.map(({ row, item }) => [item.index, row]));
+    for (let start = 0; start < incompleteItems.length; start += batchSize * maxConcurrentBatches) {
+      const batches = Array.from({ length: maxConcurrentBatches }, (_, index) =>
+        incompleteItems.slice(start + index * batchSize, start + (index + 1) * batchSize),
+      ).filter(batch => batch.length > 0);
+      const completedBatches = await Promise.all(batches.map(batch =>
+        inventoryAPI.completeMissingItemsWithAI(batch.map(({ item }) => item)),
+      ));
+      setProgressStep(previous => previous + completedBatches.length);
+
+      for (const results of completedBatches) {
+        for (const result of results) {
+          const row = rowsByIndex.get(result.index);
+          if (!row) throw new Error(`AI completion returned an unexpected row index: ${result.index}`);
+          if (isEmpty(row[aNameIndex]) && result.ar_name) row[aNameIndex] = result.ar_name;
+          if (isEmpty(row[eNameIndex]) && result.en_name) row[eNameIndex] = result.en_name;
+          if (isEmpty(row[dosageFormIndex]) && result.dosage_form) row[dosageFormIndex] = result.dosage_form;
+          if (isEmpty(row[unitsIndex]) && result.units_count !== null) row[unitsIndex] = result.units_count;
+          if (isEmpty(row[activeIndex]) && result.active_material) row[activeIndex] = result.active_material;
+        }
+      }
+    }
   };
 
   const validateAndProcessExcelFile = async (file: File): Promise<{ headers: string[], rows: (string | number | boolean | null)[][] }> => {
@@ -136,9 +210,12 @@ export const UploadInventory: React.FC = () => {
       const worksheet = workbook.Sheets[sheetName];
 
       // Convert to JSON
-      const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as (string | number | boolean | null)[][];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, {
+        header: 1,
+        blankrows: false
+      }) as (string | number | boolean | null)[][];
 
-      if (jsonData.length < 2) {
+      if (jsonData.length === 0) {
         throw new Error(t('inventory.missingRows'));
       }
 
@@ -148,16 +225,28 @@ export const UploadInventory: React.FC = () => {
           ? String(h).toLowerCase().trim()
           : ''
       );
-      const dataRows = jsonData.slice(1);
+      const dataRows = jsonData.slice(1).filter(row =>
+        row.some(value =>
+          value !== null
+          && value !== undefined
+          && String(value).trim() !== ''
+        )
+      );
+      if (dataRows.length === 0) {
+        throw new Error(t('inventory.missingRows'));
+      }
 
       // 2. Check required columns
+      const inventoryExists = await inventoryAPI.getInventoryCountByPharmacyId() > 0;
       const requiredColumns = ['price','quantity']
       .concat(headers.includes('a_name') ? ['a_name'] : [])
       .concat(headers.includes('e_name') ? ['e_name'] : []);
 
       const missingColumns = requiredColumns.filter(col => !headers.includes(col));
 
-      if (missingColumns.length > 0) {
+      if (missingColumns.length > 0 || (!headers.includes('a_name') && !headers.includes('e_name')
+        && !(inventoryExists && (headers.includes('code') || headers.includes('drug_code'))))) {
+        if (missingColumns.length === 0) missingColumns.push('a_name or e_name (or code for existing inventory)');
         throw new Error(`${t('inventory.missingColumns')} ${missingColumns.join(', ')}`);
       }
 
@@ -170,13 +259,20 @@ export const UploadInventory: React.FC = () => {
       const e_nameIndex = nameHeaders.indexOf('e_name');
 
       // 3. Add form_dosage column
-      const extendedHeaders = [...nameHeaders, 'dosage_form', 'units_count', 'active'];
-      const dosageFormIndex = nameHeaders.length;
-      const unitsIndex = nameHeaders.length + 1;
-      const activeIndex = nameHeaders.length + 2;
+      const extendedHeaders = [...nameHeaders];
+      const getOrAddColumnIndex = (header: string) => {
+        const existingIndex = extendedHeaders.indexOf(header);
+        if (existingIndex !== -1) return existingIndex;
+        extendedHeaders.push(header);
+        return extendedHeaders.length - 1;
+      };
+      const dosageFormIndex = getOrAddColumnIndex('dosage_form');
+      const unitsIndex = getOrAddColumnIndex('units_count');
+      const activeIndex = getOrAddColumnIndex('active');
+      const codeIndex = headers.includes('drug_code') ? headers.indexOf('drug_code') : headers.indexOf('code');
 
       // Load DrugCard data for comparison
-      const drugCardData = await loadDrugCardData();
+      const drugCardData = inventoryExists ? [] : await loadDrugCardData();
 
       if (drugCardData.length === 0) {
         showToast(t('inventory.drugCardWarning'), 'warning');
@@ -193,23 +289,39 @@ export const UploadInventory: React.FC = () => {
       setProgressStep(0);
       setChunksCount(0);
       
-      await processRowsWithWorkers(
+      if (!inventoryExists) {
+        await processRowsWithWorkers(
+          dataRows,
+          a_nameIndex,
+          e_nameIndex,
+          dosageFormIndex,
+          unitsIndex,
+          activeIndex,
+          drugCardByFirstChar,
+          byEnglishName,
+          byArabicName
+        );
+      } else {
+        dataRows.forEach(row => row.length = extendedHeaders.length);
+      }
+      await processIncompleteRowsWithAI(
         dataRows,
         a_nameIndex,
         e_nameIndex,
         dosageFormIndex,
         unitsIndex,
         activeIndex,
-        drugCardByFirstChar,
-        byEnglishName,
-        byArabicName
+        codeIndex,
       );
-      
       // ensure progress bar shows complete
       setProgressStep(prev => Math.max(prev, 0));
 
       // Store processed data
-      setProcessedRows([extendedHeaders, ...dataRows]);
+      const processedData: ExcelRow[] = [extendedHeaders];
+      for (const row of dataRows) {
+        processedData.push(row);
+      }
+      setProcessedRows(processedData);
       
       // Show success toast
       showToast(t('inventory.processedSuccess'), 'success');
@@ -285,17 +397,37 @@ export const UploadInventory: React.FC = () => {
       const sanitizedRows = rowsObjects.map(r => ({
         ar_name: r.ar_name ?? r.a_name ?? null,
         en_name: r.en_name ?? r.e_name ?? null,
-        price: r.price !== undefined && r.price !== null ? parseFloat(String(r.price)) : null,
-        units_count: r.units_count !== undefined && r.units_count !== null ? parseFloat(String(r.units_count))  : null,
-        quantity: r.quantity !== undefined && r.quantity !== null ? parseFloat(String(r.quantity)) : null,
+        drug_code: r.drug_code || r.code || null,
+        price: r.price !== undefined && r.price !== null ? parseFloat(String(r.price).replace(',', '.')) : null,
+        units_count: r.units_count !== undefined && r.units_count !== null ? parseFloat(String(r.units_count).replace(',', '.')) : null,
+        quantity: r.quantity !== undefined && r.quantity !== null ? parseFloat(String(r.quantity).replace(',', '.')) : null,
         dosage_form: r.dosage_form ?? null,
         active: r.active ?? null
       }));
 
-      console.log('Prepared rows for backend:', sanitizedRows);
+      // console.log('Prepared rows for backend:', sanitizedRows);
       // Send processed rows to backend for DB insertion
-      const backendResult = await inventoryAPI.uploadProcessed(sanitizedRows, pharmacy.id);
-      showToast(`${t('inventory.backendSuccess')} ${backendResult.message}`, 'success');
+      const uploadBatchSize = 1000;
+      const uploadBatchCount = Math.ceil(sanitizedRows.length / uploadBatchSize);
+      setChunksCount(uploadBatchCount);
+      setProgressStep(0);
+      let inserted = 0;
+      let updated = 0;
+      let uploadMessage = '';
+      for (let start = 0; start < sanitizedRows.length; start += uploadBatchSize) {
+        const backendResult = await inventoryAPI.uploadProcessed(
+          sanitizedRows.slice(start, start + uploadBatchSize),
+          pharmacy.id,
+        );
+        inserted += backendResult.inserted ?? 0;
+        updated += backendResult.updated ?? 0;
+        uploadMessage = backendResult.message;
+        setProgressStep(previous => previous + 1);
+      }
+      showToast(
+        `${t('inventory.backendSuccess')} ${uploadMessage} (${inserted} inserted, ${updated} updated)`,
+        'success',
+      );
 
       // Reset state
       setDisabledUploadingButton(true);

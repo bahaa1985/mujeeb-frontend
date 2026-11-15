@@ -11,8 +11,8 @@ export const notificationsAPI = {
   },
 
   // 2. تحديد كل الإشعارات كمقروءة
-  markAllAsRead: async (): Promise<any> => {
-    const response = await api.patch<any>('notifications/read');
+  markAllAsRead: async (): Promise<NotificationsResponse> => {
+    const response = await api.patch<NotificationsResponse>('notifications/read');
     return response.data;
   }
 };

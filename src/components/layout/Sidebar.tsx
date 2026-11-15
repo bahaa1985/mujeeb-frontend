@@ -178,6 +178,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                 >
                   {badge.name}
                 </span>
+                <span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">
+                  {t("layout.billDue")} {plan?.bill_due && !Number.isNaN(Date.parse(plan.bill_due))
+                    ? new Date(plan.bill_due).toISOString().slice(0, 10)
+                    : ""}
+                </span>
               </div>
             )}
           </Link>

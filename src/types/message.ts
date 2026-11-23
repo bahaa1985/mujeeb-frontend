@@ -14,6 +14,11 @@ export interface Message {
   confidence?: number | null;
 }
 
+export interface MostRequestedItem {
+  name: string;
+  count: number;
+}
+
 export interface CursorPaginatedMessages {
   data: Message[];
   nextCursor: string | null;

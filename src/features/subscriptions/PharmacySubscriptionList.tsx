@@ -7,6 +7,7 @@ import {
 } from "../../types/subscription";
 import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
+import { usePharmacy } from "../../context/PharamcyContext";
 import type { AlertColor } from "@mui/material/Alert";
 
 export const PharmacySubscriptionList: React.FC = () => {
@@ -16,6 +17,7 @@ export const PharmacySubscriptionList: React.FC = () => {
   const itemsPerPage = 20;
   const { t } = useLanguage();
   const { showToast } = useToast();
+  const { refreshPlan } = usePharmacy();
 
   const fetchSubscriptions = async () => {
     try {
@@ -45,6 +47,7 @@ export const PharmacySubscriptionList: React.FC = () => {
       await subscriptionAPI.renewPharmacyBilling({
         subscriptionId: Number(plan.id),
       });
+      await refreshPlan();
       showToast(t("common.updateSuccess"), "success");
       fetchSubscriptions();
     } catch (error) {

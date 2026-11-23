@@ -7,6 +7,7 @@ interface PharmacyContextType {
     setPharmacy: (pharmacy: Pharmacy | null) => void;
     plan: Subscription | null;
     setPlan: (subscription: Subscription | null) => void;
+    refreshPlan: () => Promise<void>;
 }
 
 

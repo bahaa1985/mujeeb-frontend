@@ -11,7 +11,8 @@ export interface SystemLog {
   user_id: string;
   pharmacy_id: string | null;
   action: string;
-  details: any;
+  metadata?: Record<string, unknown> | null;
+  details: unknown;
   ip_address: string | null;
   created_at: string;
   users?: {

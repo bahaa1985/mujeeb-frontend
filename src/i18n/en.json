@@ -88,6 +88,7 @@
     "aiDisabled": "Auto Response Mode: Disabled",
     "notifications": "Notifications",
     "renewSubscription": "Please renew your subscription to continue service",
+    "subscriptionOverdue": "Subscription overdue",
     "view": "View",
     "hide": "Hide",
     "billDue":" Subscription expires on "
@@ -102,8 +103,23 @@
     "stats": {
       "inventory": "Total Drugs Items",
       "messages": "Messages",
-      "users": "Total Users",
-      "orders": "This Month Orders"
+      "orders": "Orders",
+      "timePeriod": "Dashboard time period",
+      "byWeek": "By Week",
+      "byMonth": "By Month",
+      "byYear": "By Year",
+      "messagingGroup": "Messaging & AI",
+      "inventoryGroup": "Inventory & Orders",
+      "topMedicine": "Most Inquired Medicine",
+      "topCustomer": "Top Messaging Customer",
+      "aiProcessed": "Images & Prescriptions Processed",
+      "aiFailed": "Images & Prescriptions Failed / Unresolved",
+      "ofMessages": "of total messages",
+      "outOfStock": "Out of Stock Items",
+      "lastInventoryUpload": "Last Inventory Sync / Upload",
+      "noData": "No data",
+      "loading": "Loading dashboard statistics...",
+      "loadError": "Dashboard statistics could not be loaded"
     }
   },
   "messages": {

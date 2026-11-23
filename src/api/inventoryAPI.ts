@@ -29,6 +29,11 @@ export interface InventoryPage {
   meta: { total: number; page: number; limit: number; lastPage: number };
 }
 
+export interface InventoryDashboardMetrics {
+  outOfStockCount: number;
+  lastInventoryUpload: string | null;
+}
+
 export type InventoryUpdate = Omit<InventoryItem, 'id' | 'pharmacy_id' | 'drug_code' | 'quantity'> & {
   quantity: 0 | 1;
 };
@@ -174,6 +179,12 @@ export const inventoryAPI = {
   getInventoryCountByPharmacyId:async()=>{
    const response = await api.get<number>('/inventory/pharmacy');
    return response.data
+  },
+  getDashboardMetrics: async (pharmacyId: number): Promise<InventoryDashboardMetrics> => {
+    const response = await api.get<InventoryDashboardMetrics>(
+      `/inventory/dashboard-metrics/${pharmacyId}`,
+    );
+    return response.data;
   },
   /**
    * Delete inventory item

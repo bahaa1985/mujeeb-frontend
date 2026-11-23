@@ -1,5 +1,5 @@
 import api from './axios';
-import type { CursorPaginatedMessages, Message, CreateMessageDto } from '../types/message';
+import type { CursorPaginatedMessages, Message, CreateMessageDto, MostRequestedItem } from '../types/message';
 
 export const messagesAPI = {
   getMessages: async (
@@ -20,6 +20,11 @@ export const messagesAPI = {
     // if (pharmacyPhone) params.set('pharmacyPhone', pharmacyPhone);
     // const search = params.toString() ? `?${params.toString()}` : '';
     const response = await api.get<Message[]>('/messages/pharmacy');
+    return response.data;
+  },
+
+  getMostRequestedItem: async (): Promise<MostRequestedItem | null> => {
+    const response = await api.get<MostRequestedItem | null>('/messages/most-requested-item');
     return response.data;
   },
 

@@ -7,6 +7,7 @@ import { useLanguage } from "../../context/LanguageContext";
 import { useNotifications } from "../../context/NotificationsProvider";
 import { getRoleTheme } from "../../utils/theme";
 import { useTheme } from "../../context/ThemeContext";
+import { isSubscriptionOverdue } from "../../utils/subscription";
 
 import Switch from "@mui/material/Switch";
 
@@ -22,6 +23,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { unreadCount } = useNotifications();
   const { theme: currentTheme } = useTheme();
   const [isAiMode, setIsAiMode] = useState(user?.ai_mode);
+  const subscriptionOverdue = isSubscriptionOverdue(plan?.bill_due);
 
   const { t, dir, language, setLanguage } = useLanguage();
   const theme = getRoleTheme(user?.role_id);
@@ -187,6 +189,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             )}
           </Link>
 
+          {subscriptionOverdue && user?.role_id !== 1 && (
+            <div
+              role="status"
+              className="mt-2 inline-flex items-center rounded-full border border-red-300 bg-red-100 px-2 py-1 text-[10px] font-semibold text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-300"
+            >
+              {t("layout.subscriptionOverdue")}
+            </div>
+          )}
+
           {plan && plan.plans && (
             <div className="mt-4 px-1">
               <div className="flex justify-between items-center mb-1">
@@ -311,6 +322,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                     }`}
                   >
                     <span>{link.label}</span>
+                    {link.path === "/subscriptions" && subscriptionOverdue && (
+                      <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-300">
+                        {t("layout.subscriptionOverdue")}
+                      </span>
+                    )}
                     {link.badge !== undefined && link.badge > 0 && (
                       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
                         {link.badge > 99 ? "99+" : link.badge}

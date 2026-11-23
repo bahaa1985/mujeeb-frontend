@@ -1,4 +1,4 @@
-import React , {useState, useEffect} from 'react';
+import React , {useState, useEffect, useCallback} from 'react';
 import { PharmacyContext } from './PharamcyContext';
 import type { Pharmacy } from '../types/pharmacy';
 import type { Subscription } from '../types/subscription';
@@ -12,31 +12,53 @@ export const PharmacyProvider: React.FC<{ children: React.ReactNode }> = ({
     const [pharmacy, setPharmacy] = useState<Pharmacy | null>(null);
     const [plan, setPlan] = useState<Subscription | null>(null);
     const user = useAuth().user
+    const pharmacyId = user?.pharmacy_id;
+
+    const refreshPlan = useCallback(async () => {
+        if (!pharmacyId) {
+            setPlan(null);
+            return;
+        }
+
+        try {
+            const subscriptionData = await subscriptionAPI.getPharmacySubscription(pharmacyId);
+            setPlan(subscriptionData ?? null);
+        } catch (error) {
+            console.error("Error fetching pharmacy subscription:", error);
+        }
+    }, [pharmacyId]);
 
     useEffect(() => {
-        const fetchData = async (pharmacyId: number) => {
-            if (!pharmacyId) return;
-            try {
-                const [pharmacyData, subscriptionData] = await Promise.all([
-                    pharmacyAPI.getPharmacyById(pharmacyId),
-                    subscriptionAPI.getPharmacySubscription(pharmacyId)
-                ]);
-                
-                if (pharmacyData) setPharmacy(pharmacyData);
-                if (subscriptionData) setPlan(subscriptionData);
-                
-                // console.log("Pharmacy and plan data loaded", { pharmacyData, subscriptionData });
-            } catch (error) {
-                console.error("Error fetching pharmacy/plan data:", error);
+        let isCurrent = true;
+        const fetchPharmacy = async () => {
+            if (!pharmacyId) {
                 setPharmacy(null);
                 setPlan(null);
+                return;
+            }
+
+            try {
+                const pharmacyData = await pharmacyAPI.getPharmacyById(pharmacyId);
+                if (isCurrent) setPharmacy(pharmacyData ?? null);
+                await refreshPlan();
+            } catch (error) {
+                console.error("Error fetching pharmacy data:", error);
             }
         };
-        fetchData(user?.pharmacy_id || 0);
-    }, [user?.pharmacy_id]);
+
+        void fetchPharmacy();
+        const refreshInterval = window.setInterval(() => {
+            void refreshPlan();
+        }, 60_000);
+
+        return () => {
+            isCurrent = false;
+            window.clearInterval(refreshInterval);
+        };
+    }, [pharmacyId, refreshPlan]);
 
     return (
-        <PharmacyContext.Provider value={{ pharmacy, setPharmacy, plan, setPlan }}>
+        <PharmacyContext.Provider value={{ pharmacy, setPharmacy, plan, setPlan, refreshPlan }}>
             {children}
         </PharmacyContext.Provider>
     );

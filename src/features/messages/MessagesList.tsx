@@ -46,7 +46,6 @@ export const MessagesList: React.FC = () => {
   const [pharmacyUsers, setPharmacyUsers] = useState<User[]>([]);
   const [selectedPharmacyUser, setSelectedPharmacyUser] = useState<User | null>(null);
   const [showPharmacyUsers, setShowPharmacyUsers] = useState(false);
-  const [isAiMode] = useState(user?.ai_mode);
 
   const messageContainerRef = useRef<HTMLDivElement | null>(null);
   const olderMessagesScrollRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
@@ -516,7 +515,10 @@ export const MessagesList: React.FC = () => {
   if (isLoading)
     return <div className="text-center py-8">{t("common.loading")}</div>;
 
-  const isAiEnabled = !!activePharmacyUser?.ai_mode;
+  const activeAiMode = activePharmacyUser?.mobile === user.mobile
+    ? user.ai_mode
+    : activePharmacyUser?.ai_mode;
+  const isAiEnabled = Boolean(activeAiMode);
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-x-hidden">
@@ -598,7 +600,7 @@ export const MessagesList: React.FC = () => {
                 onClick={handleToggleAiMode}
                 className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
               >
-                {isAiMode ? t('messages.aiEnabled') : t('messages.aiDisabled')}
+                {isAiEnabled ? t('messages.aiEnabled') : t('messages.aiDisabled')}
               </button>*/}
               {canViewAllContacts && selectedClient && (
                 <button
@@ -759,7 +761,7 @@ export const MessagesList: React.FC = () => {
           <textarea
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
-            disabled={isAiMode}
+            disabled={!isAiEnabled}
             rows={4}
             placeholder={
               isAiEnabled
@@ -775,7 +777,7 @@ export const MessagesList: React.FC = () => {
               type="button"
               onClick={handleSendMessage}
               className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-              disabled={isAiEnabled || !selectedClient || !newMessage.trim()}
+              disabled={!isAiEnabled || !selectedClient || !newMessage.trim()}
             >
               {t("messages.sendButton")}
             </button>

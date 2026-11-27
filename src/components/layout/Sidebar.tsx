@@ -22,7 +22,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { pharmacy, plan } = usePharmacy();
   const { unreadCount } = useNotifications();
   const { theme: currentTheme } = useTheme();
-  const [isAiMode, setIsAiMode] = useState(user?.ai_mode);
+  const [isUpdatingAiMode, setIsUpdatingAiMode] = useState(false);
+  const isAiMode = Boolean(user?.ai_mode);
   const subscriptionOverdue = isSubscriptionOverdue(plan?.bill_due);
 
   const { t, dir, language, setLanguage } = useLanguage();
@@ -96,18 +97,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   ];
 
   const handleToggleAiMode = async () => {
-    if (!user) return;
+    if (!user || isUpdatingAiMode) return;
+    const previousAiMode = user.ai_mode;
+    const newAiMode = !previousAiMode;
+    setIsUpdatingAiMode(true);
+    setUser({ ...user, ai_mode: newAiMode });
     try {
-      const newAiMode = !user.ai_mode;
-      setIsAiMode(newAiMode);
       const updatedUser = await userAPI.updateUser(user.id, {
         ai_mode: newAiMode,
       });
       setUser({ ...user, ai_mode: updatedUser.ai_mode });
     } catch (err) {
+      setUser({ ...user, ai_mode: previousAiMode });
       console.error(
         err instanceof Error ? err.message : "Failed to update AI mode",
       );
+    } finally {
+      setIsUpdatingAiMode(false);
     }
   };
 
@@ -345,6 +351,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               </span>
               <Switch
                 checked={!!user?.ai_mode}
+                disabled={isUpdatingAiMode}
                 onChange={handleToggleAiMode}
                 size="small"
                 sx={{

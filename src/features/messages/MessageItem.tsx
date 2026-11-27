@@ -22,6 +22,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   onEditingTextChange,
 }) => {
   const { t, language } = useLanguage();
+  const captionText = (message.message ?? '').replace(/\[صورة\]/g, '').trim();
 
   return (
     <div className={`flex min-w-0 w-full ${alignRight ? 'justify-end' : 'justify-start'} items-start gap-2 sm:gap-3`}>
@@ -45,14 +46,21 @@ export const MessageItem: React.FC<MessageItemProps> = ({
         ) : (
           <>
             {message.image_url ? (
-              <img
-                src={message.image_url}
-                alt="Client media"
-                className="h-auto max-h-80 max-w-full rounded-xl object-contain"
-              />
+              <>
+                <img
+                  src={message.image_url}
+                  alt="Client media"
+                  className="h-auto max-h-80 max-w-full rounded-xl object-contain"
+                />
+                {captionText ? (
+                  <p className="mt-1 break-words whitespace-pre-wrap text-sm text-gray-900 dark:text-slate-100">
+                    {captionText}
+                  </p>
+                ) : null}
+              </>
             ) : (
               <p className="break-words whitespace-pre-wrap text-sm text-gray-900 dark:text-slate-100">
-                {message.message || t('messages.noContent')}
+                {captionText || t('messages.noContent')}
               </p>
             )}
             <div className="mt-3 flex items-center justify-between gap-3 text-xs text-gray-500 dark:text-slate-400">

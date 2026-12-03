@@ -178,6 +178,7 @@
     "nameRequired": "Enter an Arabic or English item name.",
     "itemCreated": "Inventory item created successfully.",
     "searchPlaceholder": "Search by item name or active ingredient",
+    "searchByDrugCode": "Search by drug code",
     "searchItems": "Search",
     "availability": "Availability",
     "allAvailability": "All",

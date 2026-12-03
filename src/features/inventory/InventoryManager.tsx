@@ -43,6 +43,8 @@ export const InventoryManager: React.FC = () => {
   const { t, dir } = useLanguage();
   const { showToast } = useToast();
   const [searchInput, setSearchInput] = useState('');
+  const [drugCodeInput, setDrugCodeInput] = useState('');
+  const [submittedDrugCode, setSubmittedDrugCode] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [stock, setStock] = useState<StockFilter>('all');
   const [page, setPage] = useState(1);
@@ -60,39 +62,58 @@ export const InventoryManager: React.FC = () => {
 
   useEffect(() => {
     let active = true;
-    // setLoading(true);
     setError('');
-    if(search.trim()!==''){
-    inventoryAPI.getInventory({ page, limit: 20, search, stock })
-      .then((result) => {
-        if (!active) return;
-        setItems(result.data);
-        setLastPage(result.meta.lastPage);
-        if (selectedItem && !result.data.some((item) => item.id === selectedItem.id)) {
-          setSelectedItem(null);
-          setDraft(null);
-        }
-      })
-      .catch((reason: unknown) => {
-        if (!active) return;
-        const message = isAxiosError(reason)
-          ? reason.response?.data?.message ?? reason.message
-          : reason instanceof Error ? reason.message : t('inventory.updateFailed');
-        setError(message);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    const request = submittedDrugCode !== null
+      ? inventoryAPI.getInventoryByDrugCode(submittedDrugCode).then((item) => ({
+          data: item ? [item] : [],
+          meta: { total: item ? 1 : 0, page: 1, limit: 20, lastPage: 1 },
+        }))
+      : search.trim() !== ''
+        ? inventoryAPI.getInventory({ page, limit: 20, search, stock })
+        : null;
+    if (request) {
+      request
+        .then((result) => {
+          if (!active) return;
+          setItems(result.data);
+          setLastPage(result.meta.lastPage);
+          if (selectedItem && !result.data.some((item) => item.id === selectedItem.id)) {
+            setSelectedItem(null);
+            setDraft(null);
+          }
+        })
+        .catch((reason: unknown) => {
+          if (!active) return;
+          const message = isAxiosError(reason)
+            ? reason.response?.data?.message ?? reason.message
+            : reason instanceof Error ? reason.message : t('inventory.updateFailed');
+          setError(message);
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
     }
 
     return () => { active = false; };
-  }, [page, reload, search, selectedItem, stock, t]);
+  }, [page, reload, search, selectedItem, stock, submittedDrugCode, t]);
 
   const handleSearch = (event: React.FormEvent) => {
     event.preventDefault();
     setLoading(true);
     setPage(1);
+    setSubmittedDrugCode(null);
     setSearch(searchInput.trim());
+    setReload((current) => current + 1);
+  };
+
+  const handleDrugCodeSearch = (event: React.FormEvent) => {
+    event.preventDefault();
+    const drugCode = drugCodeInput.trim();
+    if (!drugCode) return;
+    setLoading(true);
+    setPage(1);
+    setSubmittedDrugCode(drugCode);
+    setReload((current) => current + 1);
   };
 
   const updateDraft = <K extends keyof InventoryDraft>(field: K, value: InventoryDraft[K]) => {
@@ -271,6 +292,18 @@ export const InventoryManager: React.FC = () => {
           className="min-h-11 flex-1 rounded border border-gray-300 bg-white px-3 text-gray-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
         />
         <Button type="submit" fullWidth={false}>{t('inventory.searchItems')}</Button>
+      </form>
+      <form onSubmit={handleDrugCodeSearch} className="flex flex-col gap-3 sm:flex-row">
+        <input
+          value={drugCodeInput}
+          onChange={(event) => setDrugCodeInput(event.target.value)}
+          placeholder={t('inventory.drugCode')}
+          aria-label={t('inventory.drugCode')}
+          required
+          maxLength={100}
+          className="min-h-11 flex-1 rounded border border-gray-300 bg-white px-3 text-gray-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+        />
+        <Button type="submit" fullWidth={false}>{t('inventory.searchByDrugCode')}</Button>
       </form>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('inventory.availability')}>

@@ -154,6 +154,13 @@ export const inventoryAPI = {
     return response.data;
   },
 
+  getInventoryByDrugCode: async (drugCode: string): Promise<InventoryItem | null> => {
+    const response = await api.get<{ data: InventoryItem | null }>('/inventory/search/drug-code', {
+      params: { drug_code: drugCode },
+    });
+    return response.data.data;
+  },
+
   /**
    * Update an inventory item without changing its id or pharmacy.
    */

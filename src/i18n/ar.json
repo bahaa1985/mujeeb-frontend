@@ -178,6 +178,7 @@
     "nameRequired": "أدخل اسم الصنف بالعربية أو الإنجليزية.",
     "itemCreated": "تم إنشاء صنف المخزون بنجاح.",
     "searchPlaceholder": "ابحث باسم الصنف أو المادة الفعالة",
+    "searchByDrugCode": "بحث بكود الدواء",
     "searchItems": "بحث",
     "availability": "التوفر",
     "allAvailability": "الكل",

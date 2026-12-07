@@ -509,10 +509,12 @@ export const UploadInventory: React.FC = () => {
           {status}
         </div>
       )} */}
-
-      <Button onClick={handleUploadButtonClick} variant="primary" style={{marginTop:'16px'}} disabled={disabledUploadingButton || isLoading}>
+<div className="flex flex-row mx-auto justify-center w-[45%]">
+ <Button onClick={handleUploadButtonClick} variant="primary" style={{marginTop:'16px'}} disabled={disabledUploadingButton || isLoading}>
         {t("inventory.uploadInventoryFile")}
       </Button>
+</div>
+     
     </div>
   );
 };

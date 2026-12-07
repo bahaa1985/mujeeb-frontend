@@ -1,16 +1,508 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image" href="/pwa-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap" rel="stylesheet">
-    <title>Mujeeb</title>
+    <meta name="theme-color" content="#F6FCFB" />
+    <meta name="description" content="مجيب هو مساعدك الصيدلي الذكي عبر واتساب. Mujeeb is your smart WhatsApp pharmacy assistant." />
+    <link rel="icon" type="image/png" href="/pwa-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <title>مجيب | Mujeeb — مساعدك الصيدلي الذكي</title>
+    <script>
+      window.tailwind = window.tailwind || {};
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              medical: "#0A5C7A",
+              teal: { 600: "#0D8A9E" },
+              action: "#1EA866"
+            },
+            fontFamily: { sans: ["Cairo", "sans-serif"] }
+          }
+        }
+      };
+      (function () {
+        if (window.location.pathname !== "/" && window.location.pathname !== "/index.html") {
+          document.documentElement.dataset.app = "true";
+        }
+        try {
+          if (localStorage.getItem("mujeeb-landing-language") === "en") {
+            document.documentElement.lang = "en";
+            document.documentElement.dir = "ltr";
+          }
+        } catch (error) {
+          console.warn("Could not read the saved landing-page language preference.", error);
+        }
+      })();
+    </script>
+    <style>
+      html { scroll-behavior: smooth; }
+      body { font-family: Cairo, sans-serif; }
+      [data-app] #landing { display: none; }
+      [data-app] #root { display: block; }
+      .landing-card { isolation: isolate; position: relative; }
+      .landing-card::before,
+      .landing-card::after {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        width: 12rem;
+        height: 12rem;
+        border-radius: 9999px;
+        filter: blur(18px);
+        pointer-events: none;
+      }
+      .landing-card::before {
+        top: -3rem;
+        left: -3rem;
+        background: radial-gradient(circle, rgba(45, 212, 191, 0.32), transparent 70%);
+      }
+      .landing-card::after {
+        right: -3rem;
+        bottom: -3rem;
+        background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 70%);
+      }
+      .landing-card > :not(.absolute) { position: relative; z-index: 1; }
+      .landing-card > .absolute { z-index: 2; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script type="module" src="/src/app-loader.ts"></script>
   </head>
-  <body style="font-family: Cairo,Inter" class="bg-white dark:bg-slate-900 transition-colors duration-300">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body class="bg-[#F6FCFB] text-slate-800 antialiased">
+    <div id="landing">
+      <header class="sticky top-0 z-50 border-b border-teal-100 bg-white/95 backdrop-blur">
+        <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8" aria-label="التنقل الرئيسي" data-ar-aria="التنقل الرئيسي" data-en-aria="Main navigation">
+          <a href="/" class="flex shrink-0 items-center gap-2" aria-label="مجيب — الصفحة الرئيسية" data-ar-aria="مجيب — الصفحة الرئيسية" data-en-aria="Mujeeb — Home">
+            <img src="/mujeeb-navbar-light.png" alt="شعار مجيب" data-alt-ar="شعار مجيب" data-alt-en="Mujeeb logo" class="h-10 w-auto object-contain sm:h-12" />
+          </a>
+          <div class="hidden items-center gap-6 md:flex">
+            <a href="#why" class="text-sm font-semibold text-slate-600 transition hover:text-medical" data-ar="لماذا مجيب؟" data-en="Why Mujeeb?">لماذا مجيب؟</a>
+            <a href="#how" class="text-sm font-semibold text-slate-600 transition hover:text-medical" data-ar="كيف يعمل؟" data-en="How It Works">كيف يعمل؟</a>
+            <a href="#capabilities" class="text-sm font-semibold text-slate-600 transition hover:text-medical" data-ar="الإمكانيات" data-en="Capabilities">الإمكانيات</a>
+            <a href="#pricing" class="text-sm font-semibold text-slate-600 transition hover:text-medical" data-ar="الباقات" data-en="Pricing">الباقات</a>
+          </div>
+          <div class="flex shrink-0 items-center gap-2">
+            <button id="language-toggle" type="button" class="rounded-full border border-teal-100 px-3 py-2 text-sm font-bold text-medical transition hover:bg-teal-50" aria-label="Switch language">EN</button>
+            <a href="/login" class="hidden rounded-full bg-medical px-4 py-2 text-sm font-bold text-white transition hover:bg-[#084963] sm:inline-flex" data-ar="دخول المشتركين" data-en="Subscriber Login">دخول المشتركين</a>
+            <button id="menu-toggle" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-teal-100 text-medical md:hidden" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mobile-menu">
+              <svg id="menu-open-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" /></svg>
+              <svg id="menu-close-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hidden h-5 w-5"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round" /></svg>
+            </button>
+          </div>
+        </nav>
+        <div id="mobile-menu" class="hidden border-t border-teal-100 bg-white px-4 py-4 md:hidden">
+          <div class="mx-auto flex max-w-7xl flex-col gap-3">
+            <a href="#why" class="py-1 font-semibold text-slate-700" data-ar="لماذا مجيب؟" data-en="Why Mujeeb?">لماذا مجيب؟</a>
+            <a href="#how" class="py-1 font-semibold text-slate-700" data-ar="كيف يعمل؟" data-en="How It Works">كيف يعمل؟</a>
+            <a href="#capabilities" class="py-1 font-semibold text-slate-700" data-ar="الإمكانيات" data-en="Capabilities">الإمكانيات</a>
+            <a href="#pricing" class="py-1 font-semibold text-slate-700" data-ar="الباقات" data-en="Pricing">الباقات</a>
+            <a href="/login" class="mt-1 rounded-full bg-medical px-4 py-2.5 text-center font-bold text-white sm:hidden" data-ar="دخول المشتركين" data-en="Subscriber Login">دخول المشتركين</a>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="overflow-hidden">
+          <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-24">
+            <div class="order-2 text-center lg:order-1 lg:text-start">
+              <span class="inline-flex items-center gap-2 rounded-full border border-teal-100 bg-white px-4 py-2 text-sm font-bold text-teal-600">
+                <span class="h-2 w-2 rounded-full bg-action"></span>
+                <span data-ar="مساعد صيدلي ذكي عبر واتساب" data-en="Your smart WhatsApp pharmacy assistant">مساعد صيدلي ذكي عبر واتساب</span>
+              </span>
+              <h1 class="mt-6 text-4xl font-extrabold leading-tight text-medical sm:text-5xl lg:text-[3.4rem]" data-ar="«مجيب» هو مساعدك الصيدلي الذكي عبر واتساب" data-en="«Mujeeb» is Your Smart WhatsApp Pharmacy Assistant">«مجيب» هو مساعدك الصيدلي الذكي عبر واتساب</h1>
+              <p class="mx-auto mt-6 max-w-2xl text-lg leading-9 text-slate-600 lg:mx-0" data-ar="يرد تلقائياً على استفسارات العملاء، ويقرأ الروشتات وعبوات الأدوية، ويطابق الأصناف مع المخزون، ويبلّغك فوراً بالأوردرات الجديدة أو الحالات اللي تحتاج مراجعتك." data-en="Automatically replies to customer inquiries, reads prescriptions and medicine boxes, matches items against your inventory, and alerts you immediately about new orders or cases needing your review.">يرد تلقائياً على استفسارات العملاء، ويقرأ الروشتات وعبوات الأدوية، ويطابق الأصناف مع المخزون، ويبلّغك فوراً بالأوردرات الجديدة أو الحالات اللي تحتاج مراجعتك.</p>
+              <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+                <a href="https://wa.me/201221483799" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-full bg-action px-7 py-3.5 font-bold  shadow-lg shadow-green-900/10 transition hover:-translate-y-0.5 hover:bg-[#168b54]" data-ar="جرّب مجيب مجاناً على واتساب" data-en="Try Mujeeb free on WhatsApp">جرّب مجيب مجاناً على واتساب</a>
+                <a href="#how" class="inline-flex items-center justify-center rounded-full border border-teal-100 bg-white px-7 py-3.5 font-bold text-medical transition hover:border-teal-600" data-ar="اكتشف كيف يعمل" data-en="See how it works">اكتشف كيف يعمل</a>
+              </div>
+              <p class="mt-4 text-sm text-slate-500" data-ar="تجربة مجانية وإعداد الحساب عبر واتساب." data-en="Free trial and account setup via WhatsApp.">تجربة مجانية وإعداد الحساب عبر واتساب.</p>
+            </div>
+            <div class="order-1 flex justify-center lg:order-2">
+              <div class="relative flex w-full max-w-lg items-center justify-center">
+                <div class="absolute h-64 w-64 rounded-full bg-teal-100/70 blur-3xl sm:h-80 sm:w-80"></div>
+                <img id="hero-robot" src="/landing/mujeeb-robot.jfif" alt="مجيب، المساعد الصيدلي الذكي" data-alt-ar="مجيب، المساعد الصيدلي الذكي" data-alt-en="Mujeeb, the smart pharmacy assistant" class="relative z-10 max-h-[440px] w-auto max-w-full rounded-[2rem] object-contain drop-shadow-2xl" />
+                <div class="absolute bottom-7 start-0 z-20 rounded-2xl border border-teal-100 bg-white px-4 py-3 shadow-lg sm:start-3">
+                  <p class="text-sm font-bold text-medical" data-ar="متاح لمساعدة عملائك" data-en="Ready to help your customers">متاح لمساعدة عملائك</p>
+                  <p class="mt-1 text-xs text-slate-500" data-ar="على واتساب، على مدار الساعة" data-en="On WhatsApp, around the clock">على واتساب، على مدار الساعة</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="why" class="scroll-mt-24 border-y border-teal-100 bg-white py-16 sm:py-20">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="mx-auto mb-10 max-w-2xl text-center">
+              <p class="font-bold text-teal-600" data-ar="وقت أكثر لرعاية مرضاك" data-en="More time to care for your patients">وقت أكثر لرعاية مرضاك</p>
+              <h2 class="mt-2 text-3xl font-extrabold text-medical sm:text-4xl" data-ar="لماذا مجيب؟" data-en="Why Mujeeb?">لماذا مجيب؟</h2>
+            </div>
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <article class="landing-card reveal rounded-3xl border border-teal-100 bg-[#F6FCFB] p-4">
+                <img src="/landing/mujeeb-1.jfif" alt="الصيدلي يركّز على خدمة العملاء" data-alt-ar="الصيدلي يركّز على خدمة العملاء" data-alt-en="A pharmacist focused on serving customers" class="h-44 w-full rounded-2xl object-cover" loading="lazy" />
+                <h3 class="mt-4 text-center font-bold leading-7 text-slate-700" data-ar="وفّر وقت الصيدلي للتركيز على رعاية العملاء." data-en="Give pharmacists more time to focus on patient care.">وفّر وقت الصيدلي للتركيز على رعاية العملاء.</h3>
+              </article>
+              <article class="landing-card reveal rounded-3xl border border-teal-100 bg-[#F6FCFB] p-4">
+                <img src="/landing/mujeeb-2.jfif" alt="استجابات سريعة لاستفسارات العملاء" data-alt-ar="استجابات سريعة لاستفسارات العملاء" data-alt-en="Quick replies to customer questions" class="h-44 w-full rounded-2xl object-cover" loading="lazy" />
+                <h3 class="mt-4 text-center font-bold leading-7 text-slate-700" data-ar="ردود فورية على استفسارات العملاء طوال اليوم." data-en="Answer customer questions instantly, day and night.">ردود فورية على استفسارات العملاء طوال اليوم.</h3>
+              </article>
+              <article class="landing-card reveal rounded-3xl border border-teal-100 bg-[#F6FCFB] p-4">
+                <img src="/landing/mujeeb-3.jfif" alt="مراجعة الصيدلي للحالات التي تتطلب تدخلاً" data-alt-ar="مراجعة الصيدلي للحالات التي تتطلب تدخلاً" data-alt-en="Pharmacist review of cases requiring attention" class="h-44 w-full rounded-2xl object-cover" loading="lazy" />
+                <h3 class="mt-4 text-center font-bold leading-7 text-slate-700" data-ar="الحالات غير الواضحة تُحال إليك لمراجعتها." data-en="Unclear cases are referred to you for review.">الحالات غير الواضحة تُحال إليك لمراجعتها.</h3>
+              </article>
+              <article class="landing-card reveal rounded-3xl border border-teal-100 bg-[#F6FCFB] p-4">
+                <img src="/landing/mujeeb-4.jfif" alt="طلبات الصيدلية منظمة وسهلة المتابعة" data-alt-ar="طلبات الصيدلية منظمة وسهلة المتابعة" data-alt-en="Pharmacy orders organized for easy follow-up" class="h-44 w-full rounded-2xl object-cover" loading="lazy" />
+                <h3 class="mt-4 text-center font-bold leading-7 text-slate-700" data-ar="طلبات وتنبيهات منظمة وسهلة المتابعة." data-en="Keep orders and notifications organized and easy to follow.">طلبات وتنبيهات منظمة وسهلة المتابعة.</h3>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="how" class="scroll-mt-24 py-16 sm:py-20">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="mx-auto mb-12 max-w-2xl text-center">
+              <p class="font-bold text-teal-600" data-ar="ابدأ بخطوات بسيطة" data-en="Get started in a few simple steps">ابدأ بخطوات بسيطة</p>
+              <h2 class="mt-2 text-3xl font-extrabold text-medical sm:text-4xl" data-ar="كيف يعمل مجيب؟" data-en="How Mujeeb Works">كيف يعمل مجيب؟</h2>
+            </div>
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+              <article class="landing-card reveal overflow-hidden rounded-3xl border border-teal-100 bg-white shadow-sm">
+                <img src="/landing/mujeeb-linking-whatsapp.jfif" alt="محادثة بين الصيدلية ومجيب عبر واتساب" data-alt-ar="محادثة بين الصيدلية ومجيب عبر واتساب" data-alt-en="A WhatsApp conversation between a pharmacy and Mujeeb" class="h-56 w-full object-cover" loading="lazy" />
+                <div class="p-6">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-full bg-teal-50 font-extrabold text-teal-600" data-ar="١" data-en="1">١</span>
+                  <h3 class="mt-4 text-xl font-bold text-medical" data-ar="اربط واتساب الصيدلية" data-en="Connect your pharmacy WhatsApp">اربط واتساب الصيدلية</h3>
+                  <p class="mt-2 leading-7 text-slate-600" data-ar="ابدأ ربط رقم الصيدلية بمجيب، وعرّف عملاءك بقناة التواصل." data-en="Connect your pharmacy number to Mujeeb and give customers a familiar way to reach you.">ابدأ ربط رقم الصيدلية بمجيب، وعرّف عملاءك بقناة التواصل.</p>
+                </div>
+              </article>
+              <article class="landing-card reveal overflow-hidden rounded-3xl border border-teal-100 bg-white shadow-sm">
+                <img src="/landing/mujeeb-uploading.jfif" alt="ملف الأصناف والمخزون الفعلي للصيدلية" data-alt-ar="ملف الأصناف والمخزون الفعلي للصيدلية" data-alt-en="Pharmacy items and real inventory" class="h-56 w-full object-cover" loading="lazy" />
+                <div class="p-6">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-full bg-teal-50 font-extrabold text-teal-600" data-ar="٢" data-en="2">٢</span>
+                  <h3 class="mt-4 text-xl font-bold text-medical" data-ar="ارفع المخزون والأسعار" data-en="Upload your inventory and prices">ارفع المخزون والأسعار</h3>
+                  <p class="mt-2 leading-7 text-slate-600" data-ar="أضف بيانات الأصناف والأسعار حتى تكون المطابقة مرتبطة بمخزون صيدليتك." data-en="Add your product and price data so matches reflect your pharmacy's inventory.">أضف بيانات الأصناف والأسعار حتى تكون المطابقة مرتبطة بمخزون صيدليتك.</p>
+                </div>
+              </article>
+              <article class="landing-card reveal overflow-hidden rounded-3xl border border-teal-100 bg-white shadow-sm">
+                <img src="/landing/mujeeb-4.jfif" alt="إشعار بوصول طلب جديد إلى الصيدلي" data-alt-ar="إشعار بوصول طلب جديد إلى الصيدلي" data-alt-en="A new-order notification for the pharmacist" class="h-56 w-full object-cover" loading="lazy" />
+                <div class="p-6">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-full bg-teal-50 font-extrabold text-teal-600" data-ar="٣" data-en="3">٣</span>
+                  <h3 class="mt-4 text-xl font-bold text-medical" data-ar="تابع الطلبات والتنبيهات" data-en="Receive orders and alerts">تابع الطلبات والتنبيهات</h3>
+                  <p class="mt-2 leading-7 text-slate-600" data-ar="استقبل تفاصيل الطلبات وتنبيهات الحالات التي تحتاج إلى مراجعتك." data-en="Receive order details and alerts for cases that need your review.">استقبل تفاصيل الطلبات وتنبيهات الحالات التي تحتاج إلى مراجعتك.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="capabilities" class="scroll-mt-24 border-y border-teal-100 bg-white py-16 sm:py-20">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="mx-auto mb-12 max-w-2xl text-center">
+              <p class="font-bold text-teal-600" data-ar="أدوات عملية للعمل اليومي" data-en="Practical tools for everyday work">أدوات عملية للعمل اليومي</p>
+              <h2 class="mt-2 text-3xl font-extrabold text-medical sm:text-4xl" data-ar="إمكانيات مجيب" data-en="Mujeeb Capabilities">إمكانيات مجيب</h2>
+            </div>
+            <div id="capabilities-carousel" class="mx-auto max-w-5xl lg:max-w-[702px]" role="group" aria-roledescription="carousel" aria-label="عرض شرائح إمكانيات مجيب" data-ar-aria="عرض شرائح إمكانيات مجيب" data-en-aria="Mujeeb capabilities carousel">
+              <div class="grid" aria-live="polite">
+                <article data-carousel-slide role="group" aria-roledescription="slide" aria-label="الشريحة 1 من 5" data-ar-aria="الشريحة 1 من 5" data-en-aria="Slide 1 of 5" class="landing-card col-start-1 row-start-1 overflow-hidden rounded-3xl border border-teal-100 bg-[#F6FCFB] shadow-sm">
+                  <div class="flex w-full items-center justify-center bg-[#F6FCFB]">
+                    <img src="/landing/mujeeb-message.jpeg" alt="الرد على رسائل العملاء" data-alt-ar="الرد على رسائل العملاء" data-alt-en="Replying to customer messages" class="block max-h-[400px] max-w-full w-auto object-contain" loading="lazy" />
+                  </div>
+                  <div class="p-5 sm:p-7"><h3 class="text-lg font-bold text-medical" data-ar="الرد على الرسائل على مدار الساعة" data-en="24/7 message replies">الرد على الرسائل على مدار الساعة</h3><p class="mt-2 text-sm leading-6 text-slate-600" data-ar="ردود تلقائية على استفسارات العملاء عبر واتساب." data-en="Automatically respond to customer questions on WhatsApp.">ردود تلقائية على استفسارات العملاء عبر واتساب.</p></div>
+                </article>
+                <article data-carousel-slide role="group" aria-roledescription="slide" aria-label="الشريحة 2 من 5" data-ar-aria="الشريحة 2 من 5" data-en-aria="Slide 2 of 5" class="landing-card hidden col-start-1 row-start-1 overflow-hidden rounded-3xl border border-teal-100 bg-[#F6FCFB] shadow-sm">
+                  <div class="flex w-full items-center justify-center bg-[#F6FCFB]">
+                    <img src="/landing/mujeeb-prescription.jpg" alt="صورة روشتة يراجعها مجيب" data-alt-ar="صورة روشتة يراجعها مجيب" data-alt-en="A prescription image reviewed by Mujeeb" class="block max-h-[400px] max-w-full w-auto object-contain" loading="lazy" />
+                  </div>
+                  <div class="p-5 sm:p-7"><h3 class="text-lg font-bold text-medical" data-ar="قراءة الروشتات وعبوات الأدوية" data-en="Read prescriptions and medicine boxes">قراءة الروشتات وعبوات الأدوية</h3><p class="mt-2 text-sm leading-6 text-slate-600" data-ar="التعرّف على أسماء الأدوية من الصور الواردة." data-en="Identify medicine names from customer-submitted images.">التعرّف على أسماء الأدوية من الصور الواردة.</p></div>
+                </article>
+                <article data-carousel-slide role="group" aria-roledescription="slide" aria-label="الشريحة 3 من 5" data-ar-aria="الشريحة 3 من 5" data-en-aria="Slide 3 of 5" class="landing-card hidden col-start-1 row-start-1 overflow-hidden rounded-3xl border border-teal-100 bg-[#F6FCFB] shadow-sm">
+                  <div class="flex w-full items-center justify-center bg-[#F6FCFB]">
+                    <img src="/landing/mujeeb-real-inventory.jfif" alt="مطابقة الأصناف مع المخزون الفعلي" data-alt-ar="مطابقة الأصناف مع المخزون الفعلي" data-alt-en="Matching items against real inventory" class="block max-h-[400px] max-w-full w-auto object-contain" loading="lazy" />
+                  </div>
+                  <div class="p-5 sm:p-7"><h3 class="text-lg font-bold text-medical" data-ar="مطابقة المخزون الفعلي" data-en="Match against real inventory">مطابقة المخزون الفعلي</h3><p class="mt-2 text-sm leading-6 text-slate-600" data-ar="استخدم بيانات أصناف الصيدلية لمطابقة المنتجات المتاحة." data-en="Use your pharmacy's item data to match available products.">استخدم بيانات أصناف الصيدلية لمطابقة المنتجات المتاحة.</p></div>
+                </article>
+                <article data-carousel-slide role="group" aria-roledescription="slide" aria-label="الشريحة 4 من 5" data-ar-aria="الشريحة 4 من 5" data-en-aria="Slide 4 of 5" class="landing-card hidden col-start-1 row-start-1 overflow-hidden rounded-3xl border border-teal-100 bg-[#F6FCFB] shadow-sm">
+                  <div class="flex w-full items-center justify-center bg-[#F6FCFB]">
+                    <img src="/landing/mujeeb-order.jpeg" alt="تنبيه الصيدلي بطلب جديد" data-alt-ar="تنبيه الصيدلي بطلب جديد" data-alt-en="An alert about a new order for the pharmacist" class="block max-h-[400px] max-w-full w-auto object-contain" loading="lazy" />
+                  </div>
+                  <div class="p-5 sm:p-7"><h3 class="text-lg font-bold text-medical" data-ar="تنبيهات بالطلبات الجديدة" data-en="Alerts for new orders">تنبيهات بالطلبات الجديدة</h3><p class="mt-2 text-sm leading-6 text-slate-600" data-ar="تابع الطلبات الواردة من العملاء وأبلغ فريق الصيدلية." data-en="Track incoming customer orders and notify your pharmacy team.">تابع الطلبات الواردة من العملاء وأبلغ فريق الصيدلية.</p></div>
+                </article>
+                <article data-carousel-slide role="group" aria-roledescription="slide" aria-label="الشريحة 5 من 5" data-ar-aria="الشريحة 5 من 5" data-en-aria="Slide 5 of 5" class="landing-card hidden col-start-1 row-start-1 overflow-hidden rounded-3xl border border-teal-100 bg-[#F6FCFB] shadow-sm">
+                  <div class="flex w-full items-center justify-center bg-[#F6FCFB]">
+                    <img src="/landing/mujeeb-unclear-cases.jfif" alt="محادثة توضح إحالة استفسار إلى الصيدلي" data-alt-ar="محادثة توضح إحالة استفسار إلى الصيدلي" data-alt-en="A conversation showing a question referred to a pharmacist" class="block max-h-[400px] max-w-full w-auto object-contain" loading="lazy" />
+                  </div>
+                  <div class="p-5 sm:p-7"><h3 class="text-lg font-bold text-medical" data-ar="إحالة الحالات غير الواضحة" data-en="Escalate unclear cases">إحالة الحالات غير الواضحة</h3><p class="mt-2 text-sm leading-6 text-slate-600" data-ar="تحويل الاستفسارات التي تحتاج توضيحاً أو تدخلاً إلى الصيدلي." data-en="Refer questions that need clarification or intervention to the pharmacist.">حوّل الاستفسارات التي تحتاج توضيحاً أو تدخلاً إلى الصيدلي.</p></div>
+                </article>
+                <!-- <article data-carousel-slide role="group" aria-roledescription="slide" aria-label="الشريحة 6 من 6" data-ar-aria="الشريحة 6 من 6" data-en-aria="Slide 6 of 6" class="hidden col-start-1 row-start-1 overflow-hidden rounded-3xl border border-teal-100 bg-[#F6FCFB] shadow-sm">
+                  <img src="/landing/mujeeb-4.jfif" alt="متابعة المحادثات والتدخل عند الحاجة" data-alt-ar="متابعة المحادثات والتدخل عند الحاجة" data-alt-en="Monitoring conversations and taking over when needed" class="h-80 w-full bg-white object-contain sm:h-[30rem] lg:h-[400px] lg:w-[600px] mx-auto" loading="lazy" />
+                  <div class="p-5 sm:p-7"><h3 class="text-lg font-bold text-medical" data-ar="متابعة وتدخل يدوي" data-en="Monitor and take over manually">متابعة وتدخل يدوي</h3><p class="mt-2 text-sm leading-6 text-slate-600" data-ar="تابع المحادثات وتدخّل يدوياً عندما تحتاج إلى ذلك." data-en="Monitor conversations and take over manually whenever needed.">تابع المحادثات وتدخّل يدوياً عندما تحتاج إلى ذلك.</p></div>
+                </article> -->
+              </div>
+              <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <button type="button" data-carousel-prev class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-teal-100 bg-white px-5 font-bold text-medical transition hover:border-teal-600 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600" aria-label="السابق" data-ar-aria="السابق" data-en-aria="Previous slide">
+                  <span data-carousel-label data-ar="السابق" data-en="Previous">السابق</span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4"><path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+                <div class="flex items-center justify-center gap-1" role="group" aria-label="اختيار الشريحة" data-ar-aria="اختيار الشريحة" data-en-aria="Choose a slide">
+                  <button type="button" data-carousel-indicator="0" aria-label="عرض الميزة 1" data-ar-aria="عرض الميزة 1" data-en-aria="Show capability 1" aria-pressed="true" class="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"><span class="h-3 w-3 rounded-full bg-teal-600"></span></button>
+                  <button type="button" data-carousel-indicator="1" aria-label="عرض الميزة 2" data-ar-aria="عرض الميزة 2" data-en-aria="Show capability 2" aria-pressed="false" class="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"><span class="h-3 w-3 rounded-full bg-slate-300"></span></button>
+                  <button type="button" data-carousel-indicator="2" aria-label="عرض الميزة 3" data-ar-aria="عرض الميزة 3" data-en-aria="Show capability 3" aria-pressed="false" class="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"><span class="h-3 w-3 rounded-full bg-slate-300"></span></button>
+                  <button type="button" data-carousel-indicator="3" aria-label="عرض الميزة 4" data-ar-aria="عرض الميزة 4" data-en-aria="Show capability 4" aria-pressed="false" class="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"><span class="h-3 w-3 rounded-full bg-slate-300"></span></button>
+                  <button type="button" data-carousel-indicator="4" aria-label="عرض الميزة 5" data-ar-aria="عرض الميزة 5" data-en-aria="Show capability 5" aria-pressed="false" class="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"><span class="h-3 w-3 rounded-full bg-slate-300"></span></button>
+                  <!-- <button type="button" data-carousel-indicator="5" aria-label="عرض الميزة 6" data-ar-aria="عرض الميزة 6" data-en-aria="Show capability 6" aria-pressed="false" class="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"><span class="h-3 w-3 rounded-full bg-slate-300"></span></button> -->
+                </div>
+                <button type="button" data-carousel-next class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-teal-100 bg-white px-5 font-bold text-medical transition hover:border-teal-600 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600" aria-label="التالي" data-ar-aria="التالي" data-en-aria="Next slide">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4"><path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <span data-carousel-label data-ar="التالي" data-en="Next">التالي</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="pricing" class="scroll-mt-24 py-16 sm:py-2">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="mx-auto mb-12 max-w-2xl text-center">
+              <p class="font-bold text-teal-600" data-ar="تواصل معنا لاختيار ما يناسبك" data-en="Get in touch to find the right fit">تواصل معنا لاختيار ما يناسبك</p>
+              <h2 class="mt-2 text-3xl font-extrabold text-medical sm:text-4xl" data-ar="باقات الأسعار" data-en="Pricing Plans">باقات الأسعار</h2>
+              <p class="mt-3 leading-7 text-slate-600" data-ar="تواصل معنا لتفاصيل الأسعار، وابدأ تجربتك المجانية عبر واتساب." data-en="Contact us for pricing details and start your free trial on WhatsApp.">تواصل معنا لتفاصيل الأسعار، وابدأ تجربتك المجانية عبر واتساب.</p>
+            </div>
+            <div class="grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
+              <article class="landing-card reveal flex flex-col rounded-3xl border border-teal-100 bg-white p-7 shadow-sm">
+                <p class="text-sm font-bold text-teal-600" data-ar="للصيدليات" data-en="For pharmacies">للصيدليات</p>
+                <h3 class="mt-2 text-2xl font-extrabold text-medical" data-ar="باقة البداية" data-en="Starter">باقة البداية</h3>
+                <p class="mt-3 leading-7 text-slate-600" data-ar="ابدأ بتنظيم تواصل صيدليتك مع العملاء عبر واتساب." data-en="Get started organizing your pharmacy's WhatsApp customer conversations.">ابدأ بتنظيم تواصل صيدليتك مع العملاء عبر واتساب.</p>
+                <ul class="mt-6 flex-1 space-y-3 text-sm text-slate-700">
+                  <li class="flex gap-2"><span class="text-action">✓</span><span data-ar="ربط واتساب الصيدلية" data-en="Pharmacy WhatsApp connection">ربط واتساب الصيدلية</span></li>
+                  <li class="flex gap-2"><span class="text-action">✓</span><span data-ar="الرد على استفسارات العملاء" data-en="Customer inquiry replies">الرد على استفسارات العملاء</span></li>
+                  <li class="flex gap-2"><span class="text-action">✓</span><span data-ar="إشعارات الطلبات للصيدلي" data-en="Order alerts for the pharmacist">إشعارات الطلبات للصيدلي</span></li>
+                </ul>
+                <a href="https://wa.me/201221483799" target="_blank" rel="noopener noreferrer" class="mt-7 inline-flex justify-center rounded-full border border-teal-600 px-5 py-3 font-bold text-medical transition hover:bg-teal-50" data-ar="استفسر عن الباقة" data-en="Ask about this plan">استفسر عن الباقة</a>
+              </article>
+              <article class="landing-card reveal relative flex flex-col rounded-3xl border-2 border-teal-600 bg-white p-7 shadow-xl shadow-teal-900/5">
+                <span class="absolute -top-3 start-6 rounded-full bg-teal-600 px-4 py-1 text-xs font-bold text-white" data-ar="إمكانيات أكثر" data-en="More capabilities">إمكانيات أكثر</span>
+                <p class="text-sm font-bold text-teal-600" data-ar="للصيدليات التي تحتاج متابعة موسّعة" data-en="For pharmacies needing broader support">للصيدليات التي تحتاج متابعة موسّعة</p>
+                <h3 class="mt-2 text-2xl font-extrabold text-medical" data-ar="الباقة الاحترافية" data-en="Pro">الباقة الاحترافية</h3>
+                <p class="mt-3 leading-7 text-slate-600" data-ar="أضف بيانات المخزون ومراجعة الحالات إلى متابعة الطلبات اليومية." data-en="Add inventory matching and case review to your day-to-day order workflow.">أضف بيانات المخزون ومراجعة الحالات إلى متابعة الطلبات اليومية.</p>
+                <ul class="mt-6 flex-1 space-y-3 text-sm text-slate-700">
+                  <li class="flex gap-2"><span class="text-action">✓</span><span data-ar="تشمل إمكانيات باقة البداية" data-en="Includes Starter capabilities">تشمل إمكانيات باقة البداية</span></li>
+                  <li class="flex gap-2"><span class="text-action">✓</span><span data-ar="مطابقة الأصناف مع المخزون" data-en="Match items against inventory">مطابقة الأصناف مع المخزون</span></li>
+                  <li class="flex gap-2"><span class="text-action">✓</span><span data-ar="قراءة صور الروشتات والأدوية" data-en="Read prescription and medicine images">قراءة صور الروشتات والأدوية</span></li>
+                  <li class="flex gap-2"><span class="text-action">✓</span><span data-ar="إحالة الحالات التي تحتاج مراجعة" data-en="Escalate cases that need review">إحالة الحالات التي تحتاج مراجعة</span></li>
+                </ul>
+                <a href="https://wa.me/201221483799" target="_blank" rel="noopener noreferrer" class="mt-7 inline-flex justify-center rounded-full bg-action px-5 py-3 font-bold text-white transition hover:bg-[#168b54]" data-ar="جرّب مجيب مجاناً" data-en="Start your free trial">جرّب مجيب مجاناً</a>
+              </article>
+              <article class="landing-card reveal flex flex-col rounded-3xl border border-teal-100 bg-white p-7 shadow-sm">
+                <p class="text-sm font-bold text-teal-600" data-ar="للشركات متعددة المواقع" data-en="For multi-location teams">للشركات متعددة المواقع</p>
+                <h3 class="mt-2 text-2xl font-extrabold text-medical" data-ar="باقة الفروع والسلاسل" data-en="Chains &amp; Branches">باقة الفروع والسلاسل</h3>
+                <p class="mt-3 leading-7 text-slate-600" data-ar="تعرّف على خيارات تهيئة مجيب لتناسب الفروع واحتياجات المتابعة." data-en="Explore Mujeeb setup options for branches and multi-location operations.">تعرّف على خيارات تهيئة مجيب لتناسب الفروع واحتياجات المتابعة.</p>
+                <ul class="mt-6 flex-1 space-y-3 text-sm text-slate-700">
+                  <li class="flex gap-2"><span class="text-action">✓</span><span data-ar="إعداد مخصص حسب احتياج الفروع" data-en="Setup tailored to branch requirements">إعداد مخصص حسب احتياج الفروع</span></li>
+                  <li class="flex gap-2"><span class="text-action">✓</span><span data-ar="مراجعة احتياجات المخزون والتواصل" data-en="Review inventory and communication needs">مراجعة احتياجات المخزون والتواصل</span></li>
+                  <li class="flex gap-2"><span class="text-action">✓</span><span data-ar="التواصل مباشرة لإعداد الحساب" data-en="Contact us for account setup">التواصل مباشرة لإعداد الحساب</span></li>
+                </ul>
+                <a href="https://wa.me/201221483799" target="_blank" rel="noopener noreferrer" class="mt-7 inline-flex justify-center rounded-full border border-teal-600 px-5 py-3 font-bold text-medical transition hover:bg-teal-50" data-ar="تواصل لإعداد الحساب" data-en="Contact us to get set up">تواصل لإعداد الحساب</a>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-medical py-12">
+          <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-4 text-center sm:px-6 md:flex-row md:text-start lg:px-8">
+            <div><h2 class="text-2xl font-extrabold text-teal-600" data-ar="ابدأ تجربة مجيب لصيدليتك" data-en="Try Mujeeb in your pharmacy">ابدأ تجربة مجيب لصيدليتك</h2><p class="mt-2 text-teal-400" data-ar="تواصل معنا عبر واتساب لمعرفة التفاصيل." data-en="Message us on WhatsApp to learn more.">تواصل معنا عبر واتساب لمعرفة التفاصيل.</p></div>
+            <a href="https://wa.me/201221483799" target="_blank" rel="noopener noreferrer" class="inline-flex rounded-full bg-white px-6 py-3 font-bold text-medical transition hover:bg-teal-50" data-ar="تواصل عبر واتساب" data-en="Contact us on WhatsApp">تواصل عبر واتساب</a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="border-t border-teal-100 bg-white py-10">
+        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 text-center sm:px-6 md:flex-row md:text-start lg:px-8">
+          <a href="/" class="flex items-center gap-3" aria-label="مجيب — الصفحة الرئيسية" data-ar-aria="مجيب — الصفحة الرئيسية" data-en-aria="Mujeeb — Home">
+            <img src="/mujeeb-navbar-light.png" alt="شعار مجيب" data-alt-ar="شعار مجيب" data-alt-en="Mujeeb logo" class="h-10 w-auto object-contain" />
+            <span class="text-sm text-slate-500" data-ar="مساعدك الصيدلي الذكي عبر واتساب" data-en="Your smart WhatsApp pharmacy assistant">مساعدك الصيدلي الذكي عبر واتساب</span>
+          </a>
+          <div class="flex flex-col items-center gap-2 text-sm text-slate-600 sm:flex-row sm:gap-6">
+            <a href="tel:01221483799" class="transition hover:text-medical" dir="ltr">01221483799</a>
+            <a href="https://www.mujeeb.org" class="transition hover:text-medical" target="_blank" rel="noopener noreferrer">www.mujeeb.org</a>
+            <a href="/login" class="font-semibold text-medical" data-ar="دخول المشتركين" data-en="Subscriber Login">دخول المشتركين</a>
+          </div>
+        </div>
+        <p class="mx-auto mt-6 max-w-7xl px-4 text-center text-xs text-slate-400 sm:px-6 lg:px-8" data-ar="© مجيب. جميع الحقوق محفوظة." data-en="© Mujeeb. All rights reserved.">© مجيب. جميع الحقوق محفوظة.</p>
+      </footer>
+    </div>
+    <div id="root" class="hidden"></div>
+    <script>
+      (function () {
+        if (document.documentElement.dataset.app) return;
+        const root = document.documentElement;
+        const toggle = document.getElementById("language-toggle");
+        const mobileMenu = document.getElementById("mobile-menu");
+        const menuToggle = document.getElementById("menu-toggle");
+        const labels = document.querySelectorAll("[data-ar][data-en]");
+        const menuOpenIcon = document.getElementById("menu-open-icon");
+        const menuCloseIcon = document.getElementById("menu-close-icon");
+        let language = root.lang === "en" ? "en" : "ar";
+
+        function updateCarouselNavigation() {
+          const carousel = document.getElementById("capabilities-carousel");
+          if (!carousel) return;
+
+          const previousButton = carousel.querySelector("[data-carousel-prev]");
+          const nextButton = carousel.querySelector("[data-carousel-next]");
+          const previousLabel = previousButton.querySelector("[data-carousel-label]");
+          const nextLabel = nextButton.querySelector("[data-carousel-label]");
+          const previousIcon = previousButton.querySelector("svg");
+          const nextIcon = nextButton.querySelector("svg");
+
+          if (language === "ar") {
+            previousLabel.textContent = "السابق";
+            nextLabel.textContent = "التالي";
+            previousButton.replaceChildren(previousLabel, previousIcon);
+            nextButton.replaceChildren(nextIcon, nextLabel);
+          } else {
+            previousLabel.textContent = "Previous";
+            nextLabel.textContent = "Next";
+            previousButton.replaceChildren(previousIcon, previousLabel);
+            nextButton.replaceChildren(nextLabel, nextIcon);
+          }
+        }
+
+        function setLanguage(nextLanguage) {
+          language = nextLanguage;
+          root.lang = language;
+          root.dir = language === "ar" ? "rtl" : "ltr";
+          document.title = language === "ar" ? "مجيب | Mujeeb — مساعدك الصيدلي الذكي" : "Mujeeb — Your Smart Pharmacy Assistant";
+          labels.forEach(function (element) {
+            element.textContent = element.getAttribute("data-" + language);
+          });
+          toggle.textContent = language === "ar" ? "EN" : "AR";
+          toggle.setAttribute("aria-label", language === "ar" ? "Switch language to English" : "تغيير اللغة إلى العربية");
+          const menuIsOpen = menuToggle.getAttribute("aria-expanded") === "true";
+          menuToggle.setAttribute("aria-label", language === "ar" ? (menuIsOpen ? "إغلاق القائمة" : "فتح القائمة") : (menuIsOpen ? "Close menu" : "Open menu"));
+          document.querySelectorAll("img[alt]").forEach(function (image) {
+            const translatedAlt = image.getAttribute("data-alt-" + language);
+            if (translatedAlt) image.alt = translatedAlt;
+          });
+          document.querySelectorAll("[data-ar-aria][data-en-aria]").forEach(function (element) {
+            element.setAttribute("aria-label", element.getAttribute("data-" + language + "-aria"));
+          });
+          updateCarouselNavigation();
+          try {
+            localStorage.setItem("mujeeb-landing-language", language);
+          } catch (error) {
+            console.warn("Could not save the landing-page language preference.", error);
+          }
+        }
+
+        toggle.addEventListener("click", function () {
+          setLanguage(language === "ar" ? "en" : "ar");
+        });
+        menuToggle.addEventListener("click", function () {
+          const opening = mobileMenu.classList.contains("hidden");
+          mobileMenu.classList.toggle("hidden", !opening);
+          menuToggle.setAttribute("aria-expanded", String(opening));
+          menuOpenIcon.classList.toggle("hidden", opening);
+          menuCloseIcon.classList.toggle("hidden", !opening);
+          menuToggle.setAttribute("aria-label", opening ? (language === "ar" ? "إغلاق القائمة" : "Close menu") : (language === "ar" ? "فتح القائمة" : "Open menu"));
+        });
+        mobileMenu.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            mobileMenu.classList.add("hidden");
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.setAttribute("aria-label", language === "ar" ? "فتح القائمة" : "Open menu");
+            menuOpenIcon.classList.remove("hidden");
+            menuCloseIcon.classList.add("hidden");
+          });
+        });
+        setLanguage(language);
+
+        const capabilitiesCarousel = document.getElementById("capabilities-carousel");
+        if (capabilitiesCarousel) {
+          const slides = Array.from(capabilitiesCarousel.querySelectorAll("[data-carousel-slide]"));
+          const indicators = Array.from(capabilitiesCarousel.querySelectorAll("[data-carousel-indicator]"));
+          const controls = Array.from(capabilitiesCarousel.querySelectorAll("button"));
+          let activeSlide = 0;
+
+          function showSlide(index) {
+            const nextSlideIndex = (index + slides.length) % slides.length;
+            if (nextSlideIndex === activeSlide) return;
+
+            const outgoingSlide = slides[activeSlide];
+            const incomingSlide = slides[nextSlideIndex];
+            activeSlide = nextSlideIndex;
+            incomingSlide.hidden = false;
+            incomingSlide.classList.remove("hidden");
+            incomingSlide.setAttribute("aria-hidden", "false");
+            outgoingSlide.setAttribute("aria-hidden", "true");
+
+            indicators.forEach(function (indicator, indicatorIndex) {
+              const isActive = indicatorIndex === nextSlideIndex;
+              indicator.setAttribute("aria-pressed", String(isActive));
+              indicator.firstElementChild.classList.toggle("bg-teal-600", isActive);
+              indicator.firstElementChild.classList.toggle("bg-slate-300", !isActive);
+            });
+
+            if (!window.gsap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              outgoingSlide.hidden = true;
+              outgoingSlide.classList.add("hidden");
+              return;
+            }
+
+            controls.forEach(function (control) {
+              control.disabled = true;
+            });
+            window.gsap.timeline({
+              onComplete: function () {
+                outgoingSlide.hidden = true;
+                outgoingSlide.classList.add("hidden");
+                window.gsap.set(outgoingSlide, { clearProps: "all" });
+                controls.forEach(function (control) {
+                  control.disabled = false;
+                });
+              }
+            })
+              .to(outgoingSlide, { autoAlpha: 0, y: -10, duration: 0.22, ease: "power1.in" }, 0)
+              .fromTo(incomingSlide, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.08);
+          }
+
+          capabilitiesCarousel.querySelector("[data-carousel-prev]").addEventListener("click", function () {
+            showSlide(activeSlide - 1);
+          });
+          capabilitiesCarousel.querySelector("[data-carousel-next]").addEventListener("click", function () {
+            showSlide(activeSlide + 1);
+          });
+          indicators.forEach(function (indicator) {
+            indicator.addEventListener("click", function () {
+              showSlide(Number(indicator.getAttribute("data-carousel-indicator")));
+            });
+          });
+        }
+
+        window.addEventListener("load", function () {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          if (!window.gsap || !window.ScrollTrigger) {
+            console.warn("GSAP or ScrollTrigger did not load; landing-page animations are disabled.");
+            return;
+          }
+
+          window.gsap.registerPlugin(window.ScrollTrigger);
+          window.gsap.to("#hero-robot", { y: -12, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          window.gsap.utils.toArray(".reveal").forEach(function (card) {
+            window.gsap.fromTo(card, { y: 28, autoAlpha: 0 }, {
+              y: 0,
+              autoAlpha: 1,
+              duration: 0.65,
+              ease: "power2.out",
+              scrollTrigger: { trigger: card, start: "top 90%", once: true }
+            });
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

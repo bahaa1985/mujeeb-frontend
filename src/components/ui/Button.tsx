@@ -26,7 +26,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   const widthStyle = fullWidth
     ? 'w-full'
-    : 'w-full sm:w-3/4 md:w-1/2 lg:w-1/4 mx-auto';
+    : 'w-full sm:w-3/4 md:w-1/2 mx-auto';
 
   const {t} = useLanguage();
 

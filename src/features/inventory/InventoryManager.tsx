@@ -231,14 +231,13 @@ export const InventoryManager: React.FC = () => {
 
   return (
     <section className="mt-8 w-full space-y-5 border-t border-gray-200 pt-6 dark:border-slate-700" dir={dir}>
-      <div>
-        <h2 className="text-2xl font-semibold text-gray-900 dark:text-slate-100">{t('inventory.manageItems')}</h2>
-        <p className="mt-1 text-gray-600 dark:text-slate-300">{t('inventory.manageItemsDescription')}</p>
-      </div>
-
-      <Button type="button" fullWidth={false} onClick={() => setCreating((current) => !current)}>
+      
+<div className="flex flex-row mx-auto justify-center w-[45%]">
+  <Button type="button" fullWidth={false} onClick={() => setCreating((current) => !current)}>
         {t('inventory.addItem')}
       </Button>
+</div>
+      
       {creating ? (
         <form onSubmit={saveNewItem} className="space-y-4 rounded-lg border border-gray-200 p-5 dark:border-slate-700">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100">{t('inventory.addItem')}</h3>
@@ -282,29 +281,39 @@ export const InventoryManager: React.FC = () => {
           <Button type="submit" isLoading={saving}>{t('inventory.saveItem')}</Button>
         </form>
       ) : null}
-
-      <form onSubmit={handleSearch} className="flex flex-col gap-3 sm:flex-row">
-        <input
-          value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
-          placeholder={t('inventory.searchPlaceholder')}
-          aria-label={t('inventory.searchPlaceholder')}
-          className="min-h-11 flex-1 rounded border border-gray-300 bg-white px-3 text-gray-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
-        />
-        <Button type="submit" fullWidth={false}>{t('inventory.searchItems')}</Button>
+      <div className="border-t border-gray-200 pt-6 dark:border-slate-700">
+        <h2 className="text-2xl font-semibold text-gray-900 dark:text-slate-100">{t('inventory.manageItems')}</h2>
+        <p className="mt-1 text-gray-600 dark:text-slate-300">{t('inventory.manageItemsDescription')}</p>
+      </div>
+<div className="flex flex-row justify-between gap-3">
+<form onSubmit={handleSearch} className="grid grid-cols-1 gap-4 md:w-[45%] ">
+        <div className="space-y-2">
+          <input
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder={t('inventory.searchPlaceholder')}
+            aria-label={t('inventory.searchPlaceholder')}
+            className="h-11 w-full min-w-0 rounded border border-gray-300 bg-white px-3 text-gray-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+          />
+          <Button type="submit">{t('inventory.searchItems')}</Button>
+        </div>
       </form>
-      <form onSubmit={handleDrugCodeSearch} className="flex flex-col gap-3 sm:flex-row">
-        <input
-          value={drugCodeInput}
-          onChange={(event) => setDrugCodeInput(event.target.value)}
-          placeholder={t('inventory.drugCode')}
-          aria-label={t('inventory.drugCode')}
-          required
-          maxLength={100}
-          className="min-h-11 flex-1 rounded border border-gray-300 bg-white px-3 text-gray-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
-        />
-        <Button type="submit" fullWidth={false}>{t('inventory.searchByDrugCode')}</Button>
-      </form>
+       <form onSubmit={handleDrugCodeSearch} className="grid grid-cols-1 gap-4 md:w-[45%]">
+<div className="space-y-2">
+          <input
+            value={drugCodeInput}
+            onChange={(event) => setDrugCodeInput(event.target.value)}
+            placeholder={t('inventory.drugCode')}
+            aria-label={t('inventory.drugCode')}
+            required
+            maxLength={100}
+            className="h-11 w-full min-w-0 rounded border border-gray-300 bg-white px-3 text-gray-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+          />
+          <Button type="submit">{t('inventory.searchByDrugCode')}</Button>
+        </div>
+        </form>
+</div>
+      
 
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('inventory.availability')}>
         {stockFilters.map((filter) => (

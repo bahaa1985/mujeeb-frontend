@@ -7,7 +7,8 @@ export const roleThemeMap: Record<number, {
   sidebar: string;
   active: string;
   ring: string;
-  border:string
+  border:string;
+  rowBorder: string;
 }> = {
   1: {
     shell: 'from-rose-500 to-rose-600',
@@ -19,6 +20,7 @@ export const roleThemeMap: Record<number, {
     active: 'bg-rose-600 text-white',
     ring: 'focus:ring-rose-500',
     border: 'border-rose-500',
+    rowBorder: 'border-rose-300 dark:border-rose-700',
   },
   2: {
     shell: 'from-emerald-500 to-emerald-600',
@@ -30,6 +32,7 @@ export const roleThemeMap: Record<number, {
     active: 'bg-emerald-600 text-white',
     ring: 'focus:ring-emerald-500',
     border: 'border-emerald-500', 
+    rowBorder: 'border-emerald-300 dark:border-emerald-700',
   },
   3: {
     shell: 'from-sky-500 to-sky-600',
@@ -41,6 +44,7 @@ export const roleThemeMap: Record<number, {
     active: 'bg-sky-600 text-white',
     ring: 'focus:ring-sky-500',
     border: 'border-sky-500',
+    rowBorder: 'border-sky-300 dark:border-sky-700',
   },
   4: {
     shell: 'from-amber-400 to-amber-500',
@@ -52,6 +56,7 @@ export const roleThemeMap: Record<number, {
     active: 'bg-amber-600 text-white',
     ring: 'focus:ring-amber-500',
     border: 'border-amber-500',
+    rowBorder: 'border-amber-300 dark:border-amber-700',
   },
 };
 

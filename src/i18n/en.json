@@ -25,7 +25,8 @@
     "blocked": "Blocked",
     "details": "Details",
     "price": "Price",
-    "subscriptions": "Subscriptions"
+    "subscriptions": "Subscriptions",
+    "footerOwned": "Owned and developed by Bahaa Salah - 01221483799"
   },
   "subscriptions": {
     "title": "Subscription Management",

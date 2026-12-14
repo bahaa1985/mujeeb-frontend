@@ -3,9 +3,9 @@ import type {NotificationsResponse} from "../types/notifications"
 
 export const notificationsAPI = {
   // 1. جلب قائمة الإشعارات الخاصة بالمستخدم
-  getNotifications: async (page: number = 1, limit: number = 20): Promise<NotificationsResponse> => {
+  getNotifications: async (pharmacyId: number, page: number = 1, limit: number = 20): Promise<NotificationsResponse> => {
     const response = await api.get<NotificationsResponse>('notifications', {
-      params: { page, limit }
+      params: { page, limit, pharmacyId }
     });
     return response.data;
   },

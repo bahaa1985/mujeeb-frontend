@@ -28,7 +28,7 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
     setLoading(true);
     setError(null);
     try {
-      const response = await notificationsAPI.getNotifications(page);
+      const response = await notificationsAPI.getNotifications(user.pharmacy_id, page);
       setNotifications(response.data);
       setPagination(response.meta);
       setUnreadCount(response.unreadCount);

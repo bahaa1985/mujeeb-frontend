@@ -91,32 +91,32 @@ export const PharmacySubscriptionList: React.FC = () => {
           <table className="w-full text-left">
             <thead className="bg-gray-50 dark:bg-gray-700 border-b dark:border-gray-600">
               <tr>
-                <th className="px-6 py-4 text-sm font-semibold text-gray-900 dark:text-white">
+                <th className="px-6 py-4 text-xs font-semibold text-gray-900 dark:text-white">
                   #
                 </th>
-                <th className="px-6 py-4 text-sm font-semibold text-gray-900 dark:text-white">
+                <th className="px-6 py-4 text-xs font-semibold text-gray-900 dark:text-white">
                   {t("subscriptions.pharmacy")}
                 </th>
-                <th className="px-6 py-4 text-sm font-semibold text-gray-900 dark:text-white">
+                <th className="px-6 py-4 text-xs font-semibold text-gray-900 dark:text-white">
                   {t("subscriptions.plan")}
                 </th>
-                <th className="px-6 py-4 text-sm font-semibold text-gray-900 dark:text-white">
+                <th className="px-6 py-4 text-xs font-semibold text-gray-900 dark:text-white">
                   {t("subscriptions.status")}
                 </th>
-                <th className="px-6 py-4 text-sm font-semibold text-gray-900 dark:text-white text-center">
+                <th className="px-6 py-4 text-xs font-semibold text-gray-900 dark:text-white text-center">
                   {t("subscriptions.nextMonthPaid")}
                 </th>
                                 <th className="px-6 py-4 text-sm font-semibold text-gray-900 dark:text-white">
                   {t("subscriptions.messages")}
                 </th>
-                <th className="px-6 py-4 text-sm font-semibold text-gray-900 dark:text-white">
+                <th className="px-6 py-4 text-xs font-semibold text-gray-900 dark:text-white">
                   {t("subscriptions.images")}
                 </th>
 
-                <th className="px-6 py-4 text-sm font-semibold text-gray-900 dark:text-white">
+                <th className="px-6 py-4 text-xs font-semibold text-gray-900 dark:text-white">
                   {t("subscriptions.expiry")}
                 </th>
-                <th className="px-6 py-4 text-sm font-semibold text-gray-900 dark:text-white text-center">
+                <th className="px-6 py-4 text-xs font-semibold text-gray-900 dark:text-white text-center">
                   {t("common.details")}
                 </th>
               </tr>
@@ -126,24 +126,24 @@ export const PharmacySubscriptionList: React.FC = () => {
                 currentItems.map((plan, index) => (
                   <tr
                     key={plan.id}
-                    className="odd:bg-slate-900 odd:text-white even:bg-slate-800 even:text-gray-900 hover:bg-gray-700 dark:hover:bg-gray-750 transition-colors"
+                    className="odd:bg-transparent even:bg-gray-100 text-gray-700 dark:odd:bg-slate-900 dark:even:bg-slate-800 dark:text-gray-300   hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
                   >
                     <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                       {(currentPage - 1) * itemsPerPage + index + 1}
                     </td>
-                    <td className="px-6 py-4 text-sm dark:text-gray-300">
-                      <div className="font-medium text-gray-900 dark:text-white">
+                    <td className="px-6 py-4 text-xs dark:text-gray-300">
+                      <div className="font-medium text-gray-700 dark:text-gray-300">
                         {plan.pharmacies?.pharmacy_name}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                    <td className="px-6 py-4 text-xs">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
                         {plan.plans?.name}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-4 text-xs">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-medium ${
                           plan.subscription_state === SubscriptionState.ACTIVE
                             ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                             : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
@@ -163,7 +163,7 @@ export const PharmacySubscriptionList: React.FC = () => {
                       />
                     </td>
                                         <td className="px-6 py-4">
-                      <div className="text-sm text-gray-900 dark:text-white">
+                      <div className="text-xs text-gray-700 dark:text-gray-300">
                         {plan.messages_used || 0} / {plan.plans?.messages_limit}
                       </div>
                       <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 mt-2">
@@ -176,7 +176,7 @@ export const PharmacySubscriptionList: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm text-gray-900 dark:text-white">
+                      <div className="text-xs text-gray-700 dark:text-gray-300">
                         {plan.images_used || 0} / {plan.plans?.images_limit}
                       </div>
                       <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 mt-2">
@@ -189,7 +189,7 @@ export const PharmacySubscriptionList: React.FC = () => {
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+                    <td className="px-6 py-4 text-xs text-gray-700 dark:text-gray-300">
                       {new Date(plan.bill_due).toLocaleDateString()}
                     </td>
                     <td className="px-6 py-4 text-center space-x-2 rtl:space-x-reverse">
@@ -220,7 +220,7 @@ export const PharmacySubscriptionList: React.FC = () => {
                                 <tr>
                   <td
                     colSpan={9}
-                    className="px-6 py-12 text-center text-gray-500 dark:text-gray-400"
+                    className="px-6 py-12 text-center text-xs text-gray-500 dark:text-gray-400"
                   >
                     {t("subscriptions.noSubscriptions")}
                   </td>

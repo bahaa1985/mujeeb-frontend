@@ -125,7 +125,7 @@ export const PlanManagement: React.FC = () => {
         {[...plans].sort((a, b) => a.id - b.id).map((plan) => (
           <div
             key={plan.id}
-            className="border dark:border-gray-700 rounded-xl p-4 flex flex-col"
+            className="border border-gray-200 dark:border-gray-700 rounded-xl p-4 flex flex-col"
           >
             <div className="flex justify-between items-start mb-4">
               <div>
@@ -147,7 +147,7 @@ export const PlanManagement: React.FC = () => {
                 </button> */}
               </div>
             </div>
-            <ul className="text-sm space-y-2 mb-4 flex-1 dark:text-gray-300">
+            <ul className="text-sm space-y-2 mb-4 flex-1 text-gray-600 dark:text-gray-300">
               <li>• {plan.messages_limit} {t("subscriptions.messages")}</li>
               <li>• {t("subscriptions.images_limit")}: {plan.images_limit}</li>
               <li>• <StatusIcon enabled={plan.common_replies} /> {t("subscriptions.common_replies")}</li>

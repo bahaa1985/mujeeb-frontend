@@ -74,12 +74,12 @@ export const NewSubscription: React.FC<{ onSuccess: () => void }> = ({
 
   return (
     <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-4 sm:p-6 mb-8">
-      <h2 className="text-lg sm:text-xl font-bold mb-5 sm:mb-6 text-gray-900 dark:text-white border-b dark:border-gray-700 pb-2">
+      <h2 className="text-lg sm:text-xl font-bold mb-5 sm:mb-6 text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700 pb-2">
         {t("subscriptions.assignSubscription")}
       </h2>
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col items-center gap-5 sm:gap-6"
+        className="flex flex-col items-center gap-3"
       >
         <div className="w-full flex flex-col md:flex-row justify-between gap-5 md:gap-6 items-stretch md:items-center md:mb-2">
           <div className="w-full sm:w-[45%] flex flex-col sm:flex-row sn:justify-center sm:items-center gap-2 sm:gap-4 md:gap-6">
@@ -92,7 +92,7 @@ export const NewSubscription: React.FC<{ onSuccess: () => void }> = ({
               onChange={(e) =>
                 setFormData({ ...formData, pharmacy_id: Number(e.target.value) })
               }
-              className="w-full min-w-0 border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2 focus:ring-2 focus:ring-primary outline-none"
+              className="w-full min-w-0 border border-gray-300 dark:border-gray-600 bg-transparent dark:bg-gray-700 text-gray-700 dark:text-white rounded-lg p-2 focus:ring-2 focus:ring-primary outline-none"
             >
               <option value="">--</option>
               {pharmacies.map((p) => (
@@ -113,7 +113,7 @@ export const NewSubscription: React.FC<{ onSuccess: () => void }> = ({
               onChange={(e) =>
                 setFormData({ ...formData, plan_id: e.target.value })
               }
-              className="w-full min-w-0 border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2 focus:ring-2 focus:ring-primary outline-none"
+              className="w-full min-w-0 border border-gray-300 dark:border-gray-600 bg-transparent dark:bg-gray-700 text-gray-700 dark:text-white rounded-lg p-2 focus:ring-2 focus:ring-primary outline-none"
             >
               <option value="">--</option>
               {plans

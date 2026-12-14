@@ -91,13 +91,13 @@ export const NewPharmacy: React.FC = () => {
     }
   };
   return (
-    <div className="max-w-2xl mx-auto p-6 sm:p-8 dark:bg-slate-900 dark:text-slate-100 rounded-xl shadow-sm border dark:border-slate-700">
-      <h2 className="text-2xl font-bold mb-6 dark:text-slate-100">
+    <div className="mx-auto max-w-2xl rounded-xl border border-gray-200 bg-white p-6 text-gray-700 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:p-8">
+      <h2 className="mb-6 text-2xl font-bold text-gray-700 dark:text-slate-100">
         {t("pharmacy.addTitle")}
       </h2>
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label className="after:content-['*'] after:m-0.5 after:text-red-700 block text-sm font-semibold dark:text-slate-200 mb-2">
+          <label className="after:content-['*'] after:m-0.5 after:text-red-700 mb-2 block text-sm font-semibold text-gray-700 dark:text-slate-200">
             {t("pharmacy.name")}
           </label>
           <input
@@ -105,7 +105,7 @@ export const NewPharmacy: React.FC = () => {
             name="name"
             value={formData.name}
             onChange={handleChange}
-            className="w-full px-4 py-2.5 dark:bg-slate-800 dark:text-slate-100 border dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-700 transition-all duration-200 focus:border-transparent focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
           {errors.name && (
             <p className="text-red-500 text-sm mt-1.5 font-medium">
@@ -114,7 +114,7 @@ export const NewPharmacy: React.FC = () => {
           )}
         </div>
         <div>
-          <label className="after:content-['*'] after:m-0.5 after:text-red-700 block text-sm font-semibold dark:text-slate-200 mb-2">
+          <label className="after:content-['*'] after:m-0.5 after:text-red-700 mb-2 block text-sm font-semibold text-gray-700 dark:text-slate-200">
             {t("pharmacy.address")}
           </label>
           <input
@@ -122,7 +122,7 @@ export const NewPharmacy: React.FC = () => {
             name="address"
             value={formData.address}
             onChange={handleChange}
-            className="w-full px-4 py-2.5 dark:bg-slate-800 dark:text-slate-100 border dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-700 transition-all duration-200 focus:border-transparent focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
           {errors.address && (
             <p className="text-red-500 text-sm mt-1.5 font-medium">
@@ -143,7 +143,7 @@ export const NewPharmacy: React.FC = () => {
           {error && <p style={{ color: "red" }}>{error}</p>}
         </div> */}
         <div>
-          <label className="after:content-['*'] after:m-0.5 after:text-red-700 block text-sm font-semibold dark:text-slate-200 mb-2">
+          <label className="after:content-['*'] after:m-0.5 after:text-red-700 mb-2 block text-sm font-semibold text-gray-700 dark:text-slate-200">
             {t("pharmacy.workTime")}
           </label>
           <input
@@ -151,7 +151,7 @@ export const NewPharmacy: React.FC = () => {
             name="work_time"
             value={formData.work_time}
             onChange={handleChange}
-            className="w-full px-4 py-2.5 dark:bg-slate-800 dark:text-slate-100 border dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-700 transition-all duration-200 focus:border-transparent focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
           {errors.work_time && (
             <p className="text-red-500 text-sm mt-1.5 font-medium">
@@ -161,7 +161,7 @@ export const NewPharmacy: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <label className="flex items-center space-x-3 cursor-pointer">
-            <span className="text-sm font-semibold dark:text-slate-200">
+            <span className="text-sm font-semibold text-gray-700 dark:text-slate-200">
               {t("pharmacy.delivery")}
             </span>
             <Switch
@@ -172,7 +172,7 @@ export const NewPharmacy: React.FC = () => {
           </label>
         </div>
         <div className="min-w-[180px] flex-1">
-            <label className="block text-sm font-semibold dark:text-slate-200 mb-2">
+            <label className="mb-2 block text-sm font-semibold text-gray-700 dark:text-slate-200">
               {t("pharmacy.deliveryPrice")}
             </label>
             <input
@@ -183,7 +183,7 @@ export const NewPharmacy: React.FC = () => {
               disabled={!formData.delivery}
               value={formData.delivery_price}
               onChange={handleChange}
-              className="w-full px-4 py-2.5 dark:bg-slate-800 dark:text-slate-100 border dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-700 transition-all duration-200 focus:border-transparent focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
             {errors.delivery_price && (
               <p className="text-red-500 text-sm mt-1.5 font-medium">

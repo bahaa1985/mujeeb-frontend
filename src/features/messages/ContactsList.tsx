@@ -37,15 +37,17 @@ export const ContactsList: React.FC<ContactsListProps> = ({
   const { t } = useLanguage();
   const participants = useMemo<ConversationPreview[]>(() => {
     const conversations = new Map<string, ConversationPreview>();
+    const ownerMobile = currentUserMobile.trim();
 
     messages?.forEach((message) => {
       const from = message.from_number?.trim();
       const to = message.to_number?.trim();
-      if (!from || !to || from === to) return;
+      if (!from || !to || from === to || !ownerMobile) return;
+      if (from !== ownerMobile && to !== ownerMobile) return;
 
       const pair = [from, to].sort();
       const pairKey = pair.join("\u0000");
-      const phone = from === currentUserMobile.trim() ? to : from;
+      const phone = from === ownerMobile ? to : from;
       const existing = conversations.get(pairKey);
       if (
         !existing ||
@@ -61,7 +63,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
     );
 
     contacts?.forEach((contact) => {
-      if (contact.contact_mobile !== currentUserMobile.trim() && !contactPhones.has(contact.contact_mobile)) {
+      if (contact.contact_mobile !== ownerMobile && !contactPhones.has(contact.contact_mobile)) {
         conversations.set(`contact:${contact.contact_mobile}`, { phone: contact.contact_mobile });
       }
     });

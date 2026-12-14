@@ -11,6 +11,8 @@ export interface User {
   instance_name: string;
   instance_status: string;
   createdAt: string;
+  activeUsersCount?: number;
+  maxUsers?: number;
 }
 
 

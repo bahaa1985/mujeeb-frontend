@@ -1,5 +1,5 @@
 import api from './axios'
-import type { RegisterResponse, User } from '../types/user';
+import type { User } from '../types/user';
 
 export const userAPI = {
     /**
@@ -13,8 +13,8 @@ export const userAPI = {
     role_id:number;
     pharmacy_id:number;
     instance_name:string
-  }): Promise<RegisterResponse> => {
-    const response = await api.post<RegisterResponse>('/users/new', data);
+  }): Promise<User> => {
+    const response = await api.post<User>('/users/new', data);
     return response.data;
   },
   

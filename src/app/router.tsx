@@ -19,6 +19,7 @@ const AdminPharmacyPage = lazy(() => import("../pages/Pharmacy").then((module) =
 const PharmacyPage = lazy(() => import("../pages/PharmacyPage").then((module) => ({ default: module.PharmacyPage })));
 const SubscriptionsPage = lazy(() => import("../pages/Subscriptions").then((module) => ({ default: module.SubscriptionsPage })));
 const NotFoundPage = lazy(() => import("../pages/NotFound").then((module) => ({ default: module.NotFoundPage })));
+const LandingPage = lazy(() => import("../pages/LandingPage").then((module) => ({ default: module.LandingPage })));
 
 const RouteLoading: React.FC = () => (
   <div className="flex min-h-screen items-center justify-center" role="status" aria-label="Loading">
@@ -28,7 +29,7 @@ const RouteLoading: React.FC = () => (
 
 /**
  * Protected route component
- * Redirects to login if user is not authenticated
+ * Redirects to landing page if user is not authenticated
  */
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -40,7 +41,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/home" replace />;
   }
 
   return <>{children}</>;
@@ -57,89 +58,101 @@ export const AppRouter: React.FC = () => {
     <Router>
       <Suspense fallback={<RouteLoading />}>
         <Routes>
-        {/* Public Routes */}
-        <Route path="/login" element={<LoginPage />} />
+          {/* Public Routes */}
+          <Route path="/home" element={<LandingPage />} />
+          <Route
+            path="/login"
+            element={user ? <Navigate to="/dashboard" replace /> : <LoginPage />}
+          />
 
-        {/* Protected Routes */}
-        <Route
-          path="/users/:id"
-          element={
-            <ProtectedRoute>
-              <UserPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          }
-        />
-        {user?.role_id === 1 && (
-        <Route
-            path="/pharmacies"
+          {/* Root Route: يعرض الداشبورد للمسجل، أو يوجه غير المسجل لصفحة الهبوط */}
+          <Route
+            path="/"
             element={
               <ProtectedRoute>
-                <AdminPharmacyPage />
+                <DashboardPage />
               </ProtectedRoute>
             }
           />
-        )}
-        <Route
-          path="/pharmacy-settings"
-          element={
-            <ProtectedRoute>
-              <PharmacyPage />
-            </ProtectedRoute>
-          }
-        />
 
-        <Route
-          path="/messages"
-          element={
-            <ProtectedRoute>
-              <MessagesPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/users"
-          element={
-            <ProtectedRoute>
-              <UsersPage />
-            </ProtectedRoute>
-          }
-        />
-                <Route
-          path="/notifications"
-          element={
-            <ProtectedRoute>
-              <NotificationsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/inventory"
-          element={
-            <ProtectedRoute>
-              <InventoryPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/subscriptions"
-          element={
-            <ProtectedRoute>
-              <SubscriptionsPage />
-            </ProtectedRoute>
-          }
-        />
+          {/* Protected Routes */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/users/:id"
+            element={
+              <ProtectedRoute>
+                <UserPage />
+              </ProtectedRoute>
+            }
+          />
+          {user?.role_id === 1 && (
+            <Route
+              path="/pharmacies"
+              element={
+                <ProtectedRoute>
+                  <AdminPharmacyPage />
+                </ProtectedRoute>
+              }
+            />
+          )}
+          <Route
+            path="/pharmacy-settings"
+            element={
+              <ProtectedRoute>
+                <PharmacyPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/messages"
+            element={
+              <ProtectedRoute>
+                <MessagesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/users"
+            element={
+              <ProtectedRoute>
+                <UsersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute>
+                <NotificationsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/inventory"
+            element={
+              <ProtectedRoute>
+                <InventoryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/subscriptions"
+            element={
+              <ProtectedRoute>
+                <SubscriptionsPage />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Fallback Routes */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="*" element={<NotFoundPage />} />
+          {/* Fallback Route */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </Router>

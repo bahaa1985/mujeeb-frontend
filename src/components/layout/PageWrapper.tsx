@@ -65,7 +65,7 @@ export const PageWrapper: React.FC<PageWrapperProps> = ({
       } mt-6 bg-gray-50 px-3 pb-3 text-gray-500 dark:bg-slate-900 dark:text-slate-400 sm:mt-8 sm:px-2 sm:pb-0`}>
             <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-200 py-4 text-center dark:border-slate-800 sm:flex-row sm:text-start">
               <a
-                href="https://www.mujeeb.org"
+                href="https://www.mujeeb.org/home"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs font-medium text-current underline underline-offset-2 hover:text-teal-600"

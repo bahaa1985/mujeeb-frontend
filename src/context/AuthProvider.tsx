@@ -48,11 +48,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setIsLoading(true);
     try {
       await authAPI.logout();
-      if (requestId === authRequestId.current) setUser(null);
+      if (requestId === authRequestId.current) {
+        setUser(null);
+        window.location.href = '/login';
+      }
     } finally {
       if (requestId === authRequestId.current) {
         setIsLoading(false);
-        window.location.href = '/login';
       }
     }
   };

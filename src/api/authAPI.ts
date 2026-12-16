@@ -32,6 +32,5 @@ export const authAPI = {
    */
   logout: async (): Promise<void> => {
     await api.post('/logout');
-    window.location.href='/login'; // Redirect to login page after logout
   },
 };
